@@ -1,0 +1,16 @@
+[
+  {
+    "node": "receive_question",
+    "output": {
+      "question": "¿Cuál es la ventana de devolución estándar?"
+    }
+  },
+  {
+    "node": "input_guard",
+    "output": {}
+  },
+  {
+    "node": "guardrail_blocked",
+    "output": {}
+  }
+]

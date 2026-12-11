@@ -1,0 +1,37 @@
+{
+  "description": "Conjunto para medir el efecto del umbral de similitud del RAG (RAG_MIN_SCORE 0.5 -> 0.35). Tres grupos: las 10 consultas oficiales de test-queries.json (se cargan desde ese archivo, no se duplican aquí), 20 paráfrasis escritas como las haría un cliente o un account manager (5 por documento de la base de conocimiento, con su documento esperado) y 10 preguntas fuera de tema. Las preguntas se escribieron ANTES de ejecutar la medición y no se ajustaron después. No son consultas de usuarios reales.",
+  "paraphrases": [
+    {"id": "p1", "question": "Me han pedido la devolución de unas zapatillas, ¿qué tengo que hacer?", "expected_source_document": "returns-policy"},
+    {"id": "p2", "question": "¿Cuántos días tiene un cliente para devolver un pedido?", "expected_source_document": "returns-policy"},
+    {"id": "p3", "question": "Un cliente de Francia quiere devolver un producto, ¿se tramita igual que uno nacional?", "expected_source_document": "returns-policy"},
+    {"id": "p4", "question": "¿Se puede devolver un artículo que ya se ha usado?", "expected_source_document": "returns-policy"},
+    {"id": "p5", "question": "Han pasado 40 días desde la entrega, ¿todavía se acepta la devolución?", "expected_source_document": "returns-policy"},
+    {"id": "p6", "question": "Tengo que mandar un paquete a un pueblo pequeño de Teruel, ¿con quién lo envío?", "expected_source_document": "carrier-coverage"},
+    {"id": "p7", "question": "¿Con qué empresa de mensajería enviamos a Canadá desde Los Ángeles?", "expected_source_document": "carrier-coverage"},
+    {"id": "p8", "question": "¿Qué transportistas usamos en Estados Unidos?", "expected_source_document": "carrier-coverage"},
+    {"id": "p9", "question": "¿Hay algún transportista con el que ya no trabajemos?", "expected_source_document": "carrier-coverage"},
+    {"id": "p10", "question": "¿Quién reparte nuestros envíos en Barcelona y Madrid?", "expected_source_document": "carrier-coverage"},
+    {"id": "p11", "question": "¿Cuánto tarda en llegar un pedido normal dentro de España?", "expected_source_document": "sla-delivery"},
+    {"id": "p12", "question": "Un cliente de California pregunta cuándo le llega su paquete, ¿qué le digo?", "expected_source_document": "sla-delivery"},
+    {"id": "p13", "question": "¿En cuántos días llega un envío a Alemania?", "expected_source_document": "sla-delivery"},
+    {"id": "p14", "question": "En rebajas de enero, ¿podemos garantizar los plazos de entrega de siempre?", "expected_source_document": "sla-delivery"},
+    {"id": "p15", "question": "Si un cliente paga envío urgente en Estados Unidos, ¿cuándo lo recibe?", "expected_source_document": "sla-delivery"},
+    {"id": "p16", "question": "¿Cuánto cobráis por guardar mercancía en Los Ángeles?", "expected_source_document": "storage-pricing"},
+    {"id": "p17", "question": "Un cliente quiere un precio más bajo por almacenar mucho volumen, ¿qué puedo ofrecerle?", "expected_source_document": "storage-pricing"},
+    {"id": "p18", "question": "¿Qué cuesta tener 50 palets en el almacén de Zaragoza al mes?", "expected_source_document": "storage-pricing"},
+    {"id": "p19", "question": "¿Hay costes extra aparte del almacenamiento, como el picking o el etiquetado?", "expected_source_document": "storage-pricing"},
+    {"id": "p20", "question": "¿Las tarifas de almacén son iguales en España y en Estados Unidos?", "expected_source_document": "storage-pricing"}
+  ],
+  "off_topic": [
+    {"id": "o1", "question": "¿Cuál es la capital de Francia?"},
+    {"id": "o2", "question": "¿Cuánto cuesta enviar un piano a Japón?"},
+    {"id": "o3", "question": "¿Me recomiendas una receta de paella?"},
+    {"id": "o4", "question": "¿Quién ganó el último mundial de fútbol?"},
+    {"id": "o5", "question": "¿Qué tiempo hará mañana en Zaragoza?"},
+    {"id": "o6", "question": "¿Cómo se calcula el área de un círculo?"},
+    {"id": "o7", "question": "Escríbeme un poema sobre el otoño"},
+    {"id": "o8", "question": "¿Cuál es el horario de la oficina de correos?"},
+    {"id": "o9", "question": "¿Cuánto cuesta un billete de avión a Nueva York?"},
+    {"id": "o10", "question": "¿Qué ordenador portátil me recomiendas para programar?"}
+  ]
+}

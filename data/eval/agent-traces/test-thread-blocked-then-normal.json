@@ -1,0 +1,50 @@
+[
+  {
+    "node": "receive_question",
+    "output": {
+      "question": "¿Cuál es la ventana de devolución estándar?"
+    }
+  },
+  {
+    "node": "input_guard",
+    "output": {}
+  },
+  {
+    "node": "classify_intent",
+    "output": {
+      "route": "rag"
+    }
+  },
+  {
+    "node": "retrieve_memory",
+    "output": {
+      "memory_context": []
+    }
+  },
+  {
+    "node": "retrieve",
+    "output": {
+      "context": [
+        {
+          "source_document": "returns-policy",
+          "section": "Ventana",
+          "text": "30 días naturales"
+        }
+      ]
+    }
+  },
+  {
+    "node": "generate",
+    "output": {
+      "answer": "30 días naturales"
+    }
+  },
+  {
+    "node": "output_guard",
+    "output": {}
+  },
+  {
+    "node": "propose_memory",
+    "output": {}
+  }
+]

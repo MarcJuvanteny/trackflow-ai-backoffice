@@ -1,0 +1,16 @@
+[
+  {
+    "node": "receive_question",
+    "output": {
+      "question": "¿Dónde está mi pedido?"
+    }
+  },
+  {
+    "node": "input_guard",
+    "output": {}
+  },
+  {
+    "node": "guardrail_blocked",
+    "output": {}
+  }
+]

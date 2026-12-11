@@ -1,0 +1,1553 @@
+@import "tailwindcss";
+
+:root {
+  --background: #eaeff6;
+  --foreground: #152238;
+  --ink: #152238;
+  --muted: #4a5a73;
+  --surface: #ffffff;
+  --line: #d3dde9;
+  --accent: #0f6db6;
+  --accent-soft: #e8f3ff;
+  --ok: #0f8a5f;
+  --warn: #c6670a;
+  --pending: #3f5e8a;
+
+  /* Identidad TrackFlow: mismo naranja que uis/website (--orange). Solo para
+     acentos pequenos (marca, indicador activo, guiones de eyebrow), nunca para
+     texto largo: sobre blanco no llega a 4.5:1. */
+  --brand-orange: #e8640c;
+  --brand-orange-bright: #ff7a20;
+
+  --accent-strong: #0b5a96;
+  --accent-line: rgba(15, 109, 182, 0.45);
+  --surface-soft: #fbfdff;
+  --surface-sunken: #f2f6fb;
+  --info-bg: #eef5fc;
+  --info-fg: #25527d;
+  --ok-bg: #e7f8f1;
+  --warn-bg: #fff2e6;
+  --pending-bg: #e9f0fb;
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --error-fg: #a54711;
+  --error-bg: #fff1e8;
+  --error-line: #ffd5be;
+  --success-fg: #0d6b49;
+  --success-bg: #e8f8f0;
+  --success-line: #c2ead5;
+
+  /* Profundidad: fondo < tarjeta < tarjeta anidada / campo. */
+  --input-bg: #ffffff;
+  --table-head: #f3f6fb;
+  --row-hover: #f5f9ff;
+  --shadow-card: 0 1px 2px rgba(16, 34, 64, 0.06), 0 4px 14px rgba(16, 34, 64, 0.06);
+  --shadow-raised: 0 2px 6px rgba(16, 34, 64, 0.08), 0 12px 28px rgba(16, 34, 64, 0.1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-space-grotesk);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-dm-sans), sans-serif;
+}
+
+.backoffice-shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+}
+
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, #0f2f4f 0%, #173c63 100%);
+  color: #e8f3ff;
+  padding: 1.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.brand-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* "Flow" en naranja, como el logo de uis/website. */
+.brand-flow {
+  color: var(--brand-orange-bright);
+}
+
+.brand-product {
+  display: block;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(232, 243, 255, 0.6);
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sidebar-item {
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.92rem;
+  color: rgba(232, 243, 255, 0.92);
+  background: rgba(255, 255, 255, 0.04);
+  text-decoration: none;
+}
+
+.sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Indicador naranja de la seccion activa. */
+.sidebar-item.active {
+  border-color: rgba(124, 196, 255, 0.62);
+  background: rgba(124, 196, 255, 0.14);
+  box-shadow: inset 3px 0 0 var(--brand-orange-bright);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.content {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 1rem 1.25rem;
+}
+
+.topbar h1 {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+.topbar p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.dashboard {
+  padding: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 1rem;
+}
+
+.card h2 {
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin-bottom: 0.45rem;
+  font-weight: 600;
+}
+
+.metric {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+}
+
+.panel-title {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 1.06rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+
+.badge-ok,
+.badge-warn,
+.badge-pending {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.badge-ok {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.badge-warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.badge-pending {
+  color: var(--pending);
+  background: var(--pending-bg);
+}
+
+.list {
+  display: grid;
+  gap: 0.45rem;
+  padding-left: 1rem;
+}
+
+.list li {
+  color: var(--muted);
+}
+
+.analysis-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.analysis-intro-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Guion naranja delante del eyebrow, mismo recurso que .section-label en
+   uis/website. */
+.eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand-orange);
+}
+
+.analysis-copy,
+.section-caption {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.upload-dropzone {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.2rem;
+  border: 1px dashed rgba(15, 109, 182, 0.35);
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 100%);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.upload-dropzone strong {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 1.05rem;
+}
+
+.upload-dropzone span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.upload-dropzone.drag-active {
+  border-color: var(--accent);
+  box-shadow: 0 18px 40px rgba(15, 109, 182, 0.12);
+  transform: translateY(-1px);
+}
+
+.upload-kicker {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.analysis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.2s ease;
+}
+
+.primary-button {
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid var(--accent);
+}
+
+/* Secundario = contorno en color de accion. Antes era fondo blanco fijo con
+   texto var(--foreground): en modo oscuro quedaba texto casi blanco sobre
+   blanco y el boton parecia deshabilitado aunque funcionara. */
+.secondary-button {
+  border: 1px solid var(--accent-line);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+@media (prefers-color-scheme: dark) {
+  .primary-button {
+    color: #06121f;
+  }
+}
+
+.secondary-button:hover:not(:disabled):not(.disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* Variante para acciones destructivas (Rechazar, Descartar...). */
+.secondary-button.danger-button {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.secondary-button.danger-button:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+/* El estado deshabilitado tiene que verse distinto del activo: antes solo la
+   clase .disabled lo marcaba, y un secondary-button con el atributo disabled
+   se veia igual que uno operativo. */
+.primary-button:disabled,
+.secondary-button:disabled,
+.secondary-button.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: saturate(0.4);
+}
+
+.primary-button:disabled,
+.secondary-button.disabled {
+  pointer-events: none;
+}
+
+/* Foco visible con teclado en todos los controles interactivos. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.plain-textarea {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.approval-card {
+  display: grid;
+  gap: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem;
+  background: var(--surface-soft);
+}
+
+.feedback-error {
+  color: var(--error-fg);
+  background: var(--error-bg);
+  border: 1px solid var(--error-line);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+}
+
+.analysis-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.metric-card {
+  min-height: 140px;
+}
+
+.analysis-summary-card,
+.analysis-invalid-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.section-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.summary-pill {
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  padding: 0.45rem 0.8rem;
+}
+
+.summary-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.table-title {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.98rem;
+  margin-bottom: 0.65rem;
+}
+
+.summary-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.summary-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.8rem 0.95rem;
+  background: var(--surface-soft);
+}
+
+.summary-list li span {
+  color: var(--muted);
+}
+
+.summary-list li strong {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 1rem;
+}
+
+.summary-list-compact li {
+  background: var(--surface);
+}
+
+.feedback-success {
+  color: var(--success-fg);
+  background: var(--success-bg);
+  border: 1px solid var(--success-line);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+}
+
+.suppliers-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+.suppliers-hero-card {
+  display: grid;
+  gap: 1.25rem;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 65%, var(--warn-bg) 100%);
+}
+
+.suppliers-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.supplier-stat-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  background: var(--surface);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.supplier-stat-card span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.supplier-stat-card strong {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 1.55rem;
+}
+
+.supplier-stat-card-active {
+  box-shadow: inset 0 0 0 1px rgba(15, 138, 95, 0.16);
+}
+
+.supplier-stat-card-suspended {
+  box-shadow: inset 0 0 0 1px rgba(198, 103, 10, 0.2);
+}
+
+.suppliers-toolbar-card,
+.supplier-form-card,
+.suppliers-table-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.suppliers-filters-grid,
+.supplier-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field-block {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.field-block span,
+.field-block legend {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.field-block input,
+.field-block select,
+.field-block textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  /* var(--surface), no #fff a secas: en modo oscuro un input blanco fijo
+     quedaria ilegible contra el resto de la UI (ver el bloque
+     prefers-color-scheme mas abajo). Mismo valor que #fff en modo claro. */
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.field-block input[readonly] {
+  background: var(--surface-sunken);
+}
+
+.field-block-wide {
+  grid-column: 1 / -1;
+}
+
+.suppliers-table-wrap {
+  overflow-x: auto;
+}
+
+.suppliers-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 980px;
+}
+
+.suppliers-table th,
+.suppliers-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.9rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.suppliers-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.supplier-row-muted {
+  background: var(--warn-bg);
+}
+
+.supplier-name-cell {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.supplier-name-cell strong {
+  font-size: 0.96rem;
+}
+
+.supplier-name-cell span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.category-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.category-chip {
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.rate-editor {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.rate-editor input {
+  max-width: 120px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.rate-editor span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.status-badge-active {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.status-badge-suspended {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.row-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.row-actions-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.compact-button {
+  min-height: 38px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.82rem;
+}
+
+.empty-state-inline {
+  padding: 1rem 0;
+  color: var(--muted);
+}
+
+.category-picker {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.category-picker-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.category-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.55rem 0.85rem;
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.category-toggle input {
+  width: auto;
+}
+
+.category-toggle.checked {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.supplier-form-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.status-badge-open {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.status-badge-in-progress {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.status-badge-resolved {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.status-badge-discarded {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.status-badge-low-stock {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.status-badge-healthy-stock {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.field-block-highlight {
+  border: 1px solid rgba(198, 103, 10, 0.4);
+  border-radius: 12px;
+  padding: 0.75rem;
+  background: var(--warn-bg);
+}
+
+.topbar-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.topbar-session {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topbar-email {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.auth-guard-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.auth-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #0f2f4f 0%, #173c63 55%, #0f6db6 100%);
+}
+
+.auth-card {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-card-wide {
+  max-width: 640px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.auth-links {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.field-error {
+  color: var(--error-fg);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.field-warning {
+  color: var(--warn);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.movement-badge-inbound {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.movement-badge-outbound {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+@media (max-width: 980px) {
+  .backoffice-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .cards,
+  .analysis-metrics,
+  .summary-columns,
+  .suppliers-summary-strip,
+  .suppliers-filters-grid,
+  .supplier-form-grid,
+  .auth-form-grid,
+  .knowledge-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .analysis-metrics,
+  .summary-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Modo oscuro: respeta la preferencia del sistema operativo (no hay
+   selector manual en el backoffice todavia). Redefine los mismos tokens de
+   :root de arriba -- el resto de la UI (incluidos .card/.field-block/
+   .primary-button/etc.) ya los usa, asi que se pone oscura sin tocar
+   ninguna otra regla. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #060b16;
+    --foreground: #e7edf7;
+    --ink: #e7edf7;
+    --muted: #9fb0cc;
+    --surface: #121c31;
+    --line: #2b3b58;
+    --accent: #4ea6e8;
+    --accent-soft: #16283d;
+    --ok: #3ddb9b;
+    --warn: #f0a04b;
+    --pending: #7fa8e0;
+
+    --accent-strong: #7cc0f2;
+    --accent-line: rgba(78, 166, 232, 0.55);
+    --surface-soft: #19253f;
+    --surface-sunken: #0b1324;
+    --info-bg: #182438;
+    --info-fg: #a9c8ee;
+    --ok-bg: #0f2a22;
+    --warn-bg: #2e2110;
+    --pending-bg: #182438;
+    --danger: #ff8a80;
+    --danger-bg: #3a1614;
+    --error-fg: #ffb48a;
+    --error-bg: #2e1a10;
+    --error-line: #5c3418;
+    --success-fg: #6fe3b4;
+    --success-bg: #0f2a22;
+    --success-line: #1f5240;
+
+    --input-bg: #0b1324;
+    --table-head: #172340;
+    --row-hover: #16223b;
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 18px rgba(0, 0, 0, 0.45);
+    --shadow-raised: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 34px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.knowledge-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.knowledge-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.knowledge-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.knowledge-example-chip {
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--foreground);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.knowledge-example-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.knowledge-answer-card {
+  min-height: 12rem;
+}
+
+.knowledge-status {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.knowledge-answer {
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* Hito 10 Parte 1 (CONTEXT10.md): notificacion en tiempo real de tickets de
+   RFP nuevos (stream SSE). Solo tokens de :root, asi que el modo oscuro sale
+   gratis. */
+.rfp-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rfp-live-pill::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.rfp-live-pill[data-state="open"] {
+  color: var(--ok);
+}
+
+.rfp-live-pill[data-state="open"]::before {
+  animation: rfp-live-dot 2s ease-in-out infinite;
+}
+
+.rfp-live-pill[data-state="reconnecting"],
+.rfp-live-pill[data-state="unauthorized"] {
+  color: var(--warn);
+}
+
+.rfp-arrival-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+  border: 1px solid var(--accent);
+  border-left-width: 4px;
+  border-radius: 12px;
+  padding: 0.7rem 0.95rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+  animation: rfp-arrival-in 260ms ease-out;
+}
+
+.summary-list li.rfp-ticket-new {
+  border-color: var(--accent);
+  border-left-width: 4px;
+  background: var(--accent-soft);
+  animation: rfp-arrival-in 260ms ease-out;
+}
+
+.summary-list li .rfp-new-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.5rem;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--surface);
+  background: var(--accent);
+}
+
+@keyframes rfp-arrival-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rfp-live-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rfp-arrival-banner,
+  .summary-list li.rfp-ticket-new,
+  .rfp-live-pill[data-state="open"]::before {
+    animation: none;
+  }
+}
+
+/* Hito 10 Parte 2 (CONTEXT10.md): chat por WebSocket con el First-line CX
+   agent. Solo tokens de :root (modo oscuro automatico). */
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.chat-connection-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chat-connection-pill::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.chat-connection-pill[data-state="open"] {
+  color: var(--ok);
+}
+
+.chat-connection-pill[data-state="reconnecting"],
+.chat-connection-pill[data-state="unauthorized"] {
+  color: var(--warn);
+}
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 16rem;
+  max-height: 60dvh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.85rem;
+  background: var(--background);
+}
+
+.chat-message {
+  max-width: min(85%, 42rem);
+  border-radius: 12px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.chat-message-user {
+  align-self: flex-end;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.chat-message-assistant {
+  align-self: flex-start;
+}
+
+.chat-message[data-status="interrupted"] {
+  border-style: dashed;
+  border-color: var(--warn);
+}
+
+.chat-message[data-status="interrupted"] .chat-message-text {
+  color: var(--muted);
+}
+
+.chat-message-text {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.chat-message-tag {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+
+.chat-caret {
+  display: inline-block;
+  width: 0.5ch;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: chat-caret-blink 1s steps(2, start) infinite;
+}
+
+.chat-thinking {
+  justify-self: start;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  opacity: 0.8;
+  animation: chat-thinking-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes chat-thinking-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.chat-composer {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.chat-composer textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.chat-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@keyframes chat-caret-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-caret,
+  .chat-thinking {
+    animation: none;
+  }
+}
+
+/* Resumen: recomendacion (ancha) y validaciones (estrecha) en la misma fila. */
+.home-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.home-category-chips {
+  margin-top: 0.8rem;
+}
+
+/* Rejillas de filtros / metricas (sustituyen estilos inline fijos que no
+   se adaptaban a pantallas estrechas). */
+.filters-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.summary-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Secciones plegables (<details>): titulo + resumen siempre visibles, el
+   detalle solo al desplegar. */
+.collapsible-card > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.collapsible-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-card > summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.collapsible-card[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.collapsible-card[open] > summary {
+  margin-bottom: 1rem;
+}
+
+.collapsible-card > summary:hover .panel-title {
+  color: var(--accent);
+}
+
+.collapsible-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.collapsible-heading .panel-title {
+  margin-bottom: 0;
+}
+
+.collapsible-headline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 1200px) {
+  .summary-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .home-detail-grid,
+  .filters-grid-3,
+  .summary-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Contraste y profundidad. Tres niveles claros: fondo de pagina < tarjeta <
+   elementos dentro de la tarjeta (stat cards, cabeceras de tabla, campos).
+   ------------------------------------------------------------------------ */
+.card {
+  box-shadow: var(--shadow-card);
+}
+
+.topbar {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow-card);
+}
+
+.topbar h1 {
+  font-weight: 700;
+}
+
+.panel-title {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* KPIs del resumen: etiqueta pequena en mayusculas + cifra grande y una
+   franja de color arriba para darles jerarquia. */
+.cards .card {
+  border-top: 3px solid var(--accent);
+}
+
+.card h2 {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metric {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Tarjetas dentro de tarjetas: otro tono, no el mismo que su contenedor. */
+.supplier-stat-card {
+  background: var(--surface-soft);
+}
+
+.supplier-stat-card strong {
+  color: var(--ink);
+}
+
+/* Campos de formulario hundidos respecto a la tarjeta. */
+.field-block input,
+.field-block select,
+.field-block textarea,
+.rate-editor input,
+.chat-composer textarea,
+.plain-textarea,
+.suppliers-table select {
+  background: var(--input-bg);
+  border-color: var(--line);
+}
+
+.suppliers-table select {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  color: var(--foreground);
+}
+
+.field-block input:hover,
+.field-block select:hover,
+.field-block textarea:hover {
+  border-color: var(--accent-line);
+}
+
+/* Tablas: cabecera con fondo propio y filas que reaccionan al raton. */
+.suppliers-table thead th {
+  background: var(--table-head);
+  color: var(--muted);
+}
+
+.suppliers-table thead th:first-child {
+  border-top-left-radius: 10px;
+}
+
+.suppliers-table thead th:last-child {
+  border-top-right-radius: 10px;
+}
+
+.suppliers-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.suppliers-table tbody tr:hover {
+  background: var(--row-hover);
+}
+
+.suppliers-table td strong {
+  color: var(--ink);
+}
+
+/* Desplegables: un poco mas de relieve al abrirse. */
+.collapsible-card[open] {
+  box-shadow: var(--shadow-raised);
+}
+
+/* Chat: el area de mensajes hundida, burbujas por encima. */
+.chat-messages {
+  background: var(--surface-sunken);
+}
+
+.chat-message {
+  box-shadow: var(--shadow-card);
+}
+
+/* Barra lateral separada del contenido por sombra y fija al hacer scroll:
+   ocupa la altura de la ventana y, si el menu no cabe, hace scroll propio. */
+.sidebar {
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.18);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-self: start;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+/* En pantallas estrechas la barra va encima del contenido: sin fijarla. */
+@media (max-width: 980px) {
+  .sidebar {
+    position: relative;
+    height: auto;
+    overflow-y: visible;
+  }
+}
+
+/* Detalle de analisis por departamento (aspectos clave + preguntas abiertas) */
+.summary-list li.rfp-section-detailed {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.rfp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rfp-section-body {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.rfp-aspects {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.rfp-aspects div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rfp-aspects dt {
+  color: var(--muted);
+}
+
+.rfp-aspects dd {
+  margin: 0;
+  text-align: right;
+}
+
+.rfp-open-questions p {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.rfp-open-questions ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.summary-list .rfp-open-questions li {
+  display: list-item;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+}

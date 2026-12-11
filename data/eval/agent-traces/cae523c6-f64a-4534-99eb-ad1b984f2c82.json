@@ -1,0 +1,61 @@
+[
+  {
+    "node": "receive_question",
+    "output": {
+      "question": "Me han pedido la devolución de unas zapatillas, ¿qué tengo que hacer?"
+    }
+  },
+  {
+    "node": "input_guard",
+    "output": {}
+  },
+  {
+    "node": "classify_intent",
+    "output": {
+      "route": "rag"
+    }
+  },
+  {
+    "node": "retrieve_memory",
+    "output": {
+      "memory_context": []
+    }
+  },
+  {
+    "node": "retrieve",
+    "output": {
+      "context": [
+        {
+          "company": "trackflow",
+          "source_document": "returns-policy",
+          "section": "Ventana de devolución estándar",
+          "language": "es",
+          "chunk_index": 1,
+          "text": "Ventana de devolución estándar\n\n- **30 días naturales** desde la fecha de entrega registrada, salvo que el\n  acuerdo comercial de la marca especifique una ventana distinta.\n- Pasada la ventana, la devolución requiere aprobación manual excepcional\n  del equipo de operaciones — no se procesa por el flujo estándar."
+        },
+        {
+          "company": "trackflow",
+          "source_document": "returns-policy",
+          "section": "Devoluciones nacionales (España / Estados Unidos)",
+          "language": "es",
+          "chunk_index": 2,
+          "text": "Devoluciones nacionales (España / Estados Unidos)\n\n- **Estados Unidos**: gestionadas por ReturnBear (West Coast). El proceso\n  es mayormente automático: el sistema valida elegibilidad (dentro de\n  ventana, producto no marcado como \"no retornable\" por la marca) y genera\n  la etiqueta de devolución sin intervención manual.\n- **España**: gestionadas por Logística Inversa Iberia desde el almacén de\n  Zaragoza. Mismo criterio de validación automática de elegibilidad que en\n  Estados Unidos.\n- En ambos países, una devolución que falla la validación automática\n  (fuera de ventana, producto no retornable, o discrepancia con el pedido\n  original) pasa a revisión manual del equipo de operaciones."
+        }
+      ]
+    }
+  },
+  {
+    "node": "generate",
+    "output": {
+      "answer": "¡Hola! Gracias por contactarnos. Para ayudarte con la devolución de las zapatillas necesito identificar tu pedido y el país al que corresponde, ya que el proceso es diferente en Estados Unidos y España.\n\nSegún la información que tengo:\n- Las devoluciones se gestionan automáticamente dentro de los **30 días naturales** desde la entrega, siempre que el producto sea retornable.\n- En **Estados Unidos** lo gestiona **ReturnBear**; en **España**, **Logística Inversa Iberia**.\n- Si la validación automática falla (plazo vencido, producto no retornable, etc.), el equipo de operaciones revisa el caso manualmente.\n\n¿Podrías proporcionarme el **número de pedido o de seguimiento (tracking)** para consultar los detalles de tu envío y darte las instrucciones precisas para tu país?"
+    }
+  },
+  {
+    "node": "output_guard",
+    "output": {}
+  },
+  {
+    "node": "propose_memory",
+    "output": {}
+  }
+]

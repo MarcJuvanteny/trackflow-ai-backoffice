@@ -1,0 +1,13 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "chat.tools.terminal.autoApprove": {
+        "/^cd /workspaces/MarcJuvanteny_ai-engineering-company-project-monorepo/services/incidents-api && python -m py_compile database\\.py main\\.py$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /workspaces/MarcJuvanteny_ai-engineering-company-project-monorepo/services/incidents-api && python -m py_compile models\\.py main\\.py database\\.py$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

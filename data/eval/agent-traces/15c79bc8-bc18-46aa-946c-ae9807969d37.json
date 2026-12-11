@@ -1,0 +1,77 @@
+[
+  {
+    "node": "receive_question",
+    "output": {
+      "question": "¿Cuál es el SLA de entrega en Madrid?"
+    }
+  },
+  {
+    "node": "input_guard",
+    "output": {}
+  },
+  {
+    "node": "classify_intent",
+    "output": {
+      "route": "rag"
+    }
+  },
+  {
+    "node": "retrieve_memory",
+    "output": {
+      "memory_context": []
+    }
+  },
+  {
+    "node": "retrieve",
+    "output": {
+      "context": [
+        {
+          "company": "trackflow",
+          "source_document": "sla-delivery",
+          "section": "SLA de entrega nacional — España",
+          "language": "es",
+          "chunk_index": 2,
+          "text": "SLA de entrega nacional — España\n\n- **Península Ibérica**: 24–48 horas desde la salida del almacén de\n  Zaragoza, vía MRW España o SEUR.\n- **Baleares**: 48–72 horas (día adicional por el tramo marítimo/aéreo).\n- **Envíos urgentes**: 24 horas en Península, vía DHL Express España, con\n  coste adicional."
+        },
+        {
+          "company": "trackflow",
+          "source_document": "sla-delivery",
+          "section": "SLA de entrega internacional",
+          "language": "es",
+          "chunk_index": 3,
+          "text": "SLA de entrega internacional\n\n- **Desde Los Ángeles a destinos internacionales**: 5–10 días laborables,\n  vía DHL Express USA (aduana incluida).\n- **Desde Zaragoza a destinos internacionales**: 5–10 días laborables, vía\n  DHL Express España (aduana incluida).\n- Los envíos internacionales no tienen SLA garantizado por escrito: el\n  rango anterior es una estimación operativa, sujeta a trámites aduaneros\n  fuera del control de TrackFlow."
+        },
+        {
+          "company": "trackflow",
+          "source_document": "sla-delivery",
+          "section": "SLA de entrega nacional — Estados Unidos",
+          "language": "es",
+          "chunk_index": 1,
+          "text": "SLA de entrega nacional — Estados Unidos\n\n- **West Coast (California, Nevada, Arizona, Oregón)**: 1–2 días laborables\n  desde la salida del almacén de Los Ángeles, vía UPS Ground u OnTrac.\n- **Estados Unidos continental (resto del país)**: 2–4 días laborables, vía\n  UPS Ground o FedEx Ground.\n- **Envíos urgentes**: 1 día laborable en zonas cubiertas, vía DHL Express\n  USA, con coste adicional."
+        },
+        {
+          "company": "trackflow",
+          "source_document": "sla-delivery",
+          "section": "Advertencia sobre picos de demanda (Black Friday y Rebajas)",
+          "language": "es",
+          "chunk_index": 4,
+          "text": "Advertencia sobre picos de demanda (Black Friday y Rebajas)\n\n**Ningún SLA estándar de este documento debe prometerse durante fechas de\nalta demanda declaradas** — Black Friday, Cyber Monday, campaña de Navidad\n(desde el 1 de diciembre) y periodos de Rebajas de enero y julio en España.\nDurante esas fechas, TrackFlow opera con un SLA extendido (se añaden entre 2\ny 5 días laborables adicionales según volumen, comunicado con antelación a\ncada cliente) por el pico de envíos en toda la red de transportistas, no\nsolo en TrackFlow. Un account manager que confirme el SLA estándar durante\nuna fecha de alta demanda declarada está dando una condición que TrackFlow\nno puede cumplir — debe remitir siempre al SLA extendido vigente para esas\nfechas."
+        }
+      ]
+    }
+  },
+  {
+    "node": "generate",
+    "output": {
+      "answer": "El SLA de entrega para Madrid (Península Ibérica) es de **24 a 48 horas laborables** desde la salida del almacén de Zaragoza, utilizando MRW España o SEUR como transportistas. Este plazo aplica en condiciones normales; si tu pedido coincide con un período de alta demanda declarado (p. ej., Black Friday o Navidad), se aplica un SLA extendido de 2 a 5 días adicionales. ¿Tu envío tiene fecha prevista de salida o número de pedido para que pueda confirmarte el plazo exacto?"
+    }
+  },
+  {
+    "node": "output_guard",
+    "output": {}
+  },
+  {
+    "node": "propose_memory",
+    "output": {}
+  }
+]
