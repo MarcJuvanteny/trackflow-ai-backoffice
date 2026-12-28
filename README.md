@@ -8,8 +8,8 @@ TrackFlow is a fictional logistics company with warehouses in Los Angeles and Za
 
 | | |
 |---|---|
-| **Demo** | Runs in the browser with sample data, no keys needed: [run it locally](#run-it-locally) |
-| **Component library** (Storybook) | [run it locally](#run-it-locally) |
+| **Demo** | [Open the live demo](https://trackflow-ai-backoffice.vercel.app) and choose **Continue as guest**. No account needed. |
+| **Component library** | [Open Storybook](https://trackflow-ai-backoffice.vercel.app/storybook) |
 | **UI kit** | [PDF](docs/ui-kit/trackflow-ui-kit.pdf) |
 
 <p align="center">
