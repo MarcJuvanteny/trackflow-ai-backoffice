@@ -12,22 +12,37 @@
   text-align: center;
 }
 
+/* Logo original de TrackFlow: isotipo y nombre con "Flow" en naranja. */
 .kit-header h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
   font-family: var(--font-space-grotesk), sans-serif;
-  font-size: 76px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  /* Compensa el espacio que letter-spacing deja tras la ultima letra. */
-  margin-right: -0.12em;
+  font-size: 84px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
-.kit-header h1 span {
+.kit-header h1 i {
+  width: 88px;
+  height: 88px;
+  border-radius: 17px;
+  overflow: hidden;
+}
+
+.kit-header h1 svg {
+  display: block;
+}
+
+.kit-header h1 b {
+  font-weight: inherit;
   color: var(--brand-orange);
 }
 
 .kit-header p {
-  margin-top: 18px;
+  margin-top: 24px;
   color: var(--muted);
   font-size: 22px;
   letter-spacing: 0.4em;

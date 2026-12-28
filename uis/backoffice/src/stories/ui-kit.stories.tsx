@@ -25,15 +25,22 @@ function Section({ number, title, children }: { number: string; title: string; c
   );
 }
 
+/** Isotipo original, el mismo que en uis/website. */
+function Isotype() {
+  return (
+    <svg viewBox="0 0 48 48">
+      <rect width="48" height="48" fill="#d7dbe1" />
+      <path d="M5 8.25H16.4V21.7H5Z" fill="#000b2a" />
+      <path d="M34 8.25H43V21.7H30.7V39.75H17.1V25.5Z" fill="#000b2a" />
+    </svg>
+  );
+}
+
 function BrandMark() {
   return (
     <div className="brand">
       <span className="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48">
-          <rect width="48" height="48" fill="#d7dbe1" />
-          <path d="M5 8.25H16.4V21.7H5Z" fill="#000b2a" />
-          <path d="M34 8.25H43V21.7H30.7V39.75H17.1V25.5Z" fill="#000b2a" />
-        </svg>
+        <Isotype />
       </span>
       <span>
         Track<span className="brand-flow">Flow</span>
@@ -48,7 +55,12 @@ function UiKit() {
     <div className="kit">
       <header className="kit-header">
         <h1>
-          TRACK <span>/</span> FLOW
+          <i aria-hidden="true">
+            <Isotype />
+          </i>
+          <span>
+            Track<b>Flow</b>
+          </span>
         </h1>
         <p>BACKOFFICE UI KIT</p>
       </header>
