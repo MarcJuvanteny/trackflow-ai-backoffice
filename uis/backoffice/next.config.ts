@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
+// Demo publica (`npm run build:demo`): sitio estatico en out/, sin servidor.
+const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === "1";
+
 const nextConfig: NextConfig = {
+  ...(isDemo ? { output: "export" as const, trailingSlash: true, basePath: process.env.DEMO_BASE_PATH || "" } : {}),
   experimental: {
     externalDir: true,
   },

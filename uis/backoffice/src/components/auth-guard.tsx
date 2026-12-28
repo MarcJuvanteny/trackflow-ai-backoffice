@@ -26,7 +26,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   if (status !== "authenticated") {
     return (
       <div className="auth-guard-loading">
-        <p>Verificando sesion...</p>
+        <p>Checking your session...</p>
       </div>
     );
   }

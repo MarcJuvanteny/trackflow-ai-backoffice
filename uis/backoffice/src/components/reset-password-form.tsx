@@ -22,12 +22,12 @@ export function ResetPasswordForm() {
     event.preventDefault();
 
     if (newPassword !== confirmPassword) {
-      setErrorMessage("Las contrasenas no coinciden.");
+      setErrorMessage("The passwords do not match.");
       return;
     }
 
     if (!token) {
-      setErrorMessage("El enlace de restablecimiento no es valido.");
+      setErrorMessage("The reset link is not valid.");
       return;
     }
 
@@ -45,13 +45,13 @@ export function ResetPasswordForm() {
           { method: "POST", service: "incidents-api" }
         );
       } catch {
-        throw new Error("No se pudo conectar con la API.");
+        throw new Error("Could not reach the API.");
       }
 
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setErrorMessage(extractErrorMessage(data, "El enlace expiro o no es valido."));
+        setErrorMessage(extractErrorMessage(data, "The link has expired or is not valid."));
         return;
       }
 
@@ -64,10 +64,10 @@ export function ResetPasswordForm() {
       <div className="auth-page">
         <section className="card auth-card">
           <div className="eyebrow">TrackFlow Backoffice</div>
-          <h1 className="panel-title">Enlace invalido</h1>
-          <p className="feedback-error">El enlace de restablecimiento no es valido o esta incompleto.</p>
+          <h1 className="panel-title">Invalid link</h1>
+          <p className="feedback-error">The reset link is invalid or incomplete.</p>
           <p className="auth-links">
-            <Link href="/forgot-password">Solicitar un nuevo enlace</Link>
+            <Link href="/forgot-password">Request a new link</Link>
           </p>
         </section>
       </div>
@@ -78,12 +78,12 @@ export function ResetPasswordForm() {
     <div className="auth-page">
       <section className="card auth-card">
         <div className="eyebrow">TrackFlow Backoffice</div>
-        <h1 className="panel-title">Restablecer contrasena</h1>
-        <p className="section-caption">Introduce tu nueva contrasena para continuar.</p>
+        <h1 className="panel-title">Reset password</h1>
+        <p className="section-caption">Enter your new password to continue.</p>
 
         <form className="auth-form" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>Nueva contrasena</span>
+            <span>New password</span>
             <input
               type="password"
               value={newPassword}
@@ -95,7 +95,7 @@ export function ResetPasswordForm() {
           </label>
 
           <label className="field-block">
-            <span>Confirmar contrasena</span>
+            <span>Confirm password</span>
             <input
               type="password"
               value={confirmPassword}
@@ -108,12 +108,12 @@ export function ResetPasswordForm() {
 
           {errorMessage ? (
             <p className="feedback-error">
-              {errorMessage} <Link href="/forgot-password">Solicitar un nuevo enlace</Link>
+              {errorMessage} <Link href="/forgot-password">Request a new link</Link>
             </p>
           ) : null}
 
           <button type="submit" className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? "Actualizando..." : "Restablecer contrasena"}
+            {isSubmitting ? "Updating..." : "Reset password"}
           </button>
         </form>
       </section>

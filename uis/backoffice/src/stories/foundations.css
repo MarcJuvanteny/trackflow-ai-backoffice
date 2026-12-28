@@ -1,0 +1,102 @@
+/* Paginas de presentacion de Storybook. No se cargan en la app. */
+.doc {
+  max-width: 1080px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 48px;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.doc h1,
+.doc h2,
+.doc h3 {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.doc h1 { font-size: 36px; }
+.doc h2 { margin: 40px 0 16px; font-size: 22px; }
+.doc h3 { font-size: 17px; }
+
+.doc-hero {
+  padding: 48px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #0f2f4f 0%, #173c63 100%);
+  color: #ffffff;
+}
+
+.doc-hero h1 {
+  max-width: 14em;
+  margin: 12px 0 16px;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.08;
+}
+
+.doc-hero p:first-child { font-weight: 600; }
+.doc-hero p:last-child { max-width: 36em; font-size: 18px; }
+
+.doc-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 40px;
+}
+
+.doc-fonts { column-gap: 16px; }
+
+.doc-columns h2 { margin-bottom: 8px; }
+
+.doc-features,
+.doc-colors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.doc-features li,
+.doc-colors li,
+.doc-font,
+.doc-type {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.doc-features li { padding: 20px 24px; }
+.doc-features h3 { margin-bottom: 4px; }
+
+.doc-colors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.doc-colors li { overflow: hidden; }
+.doc-colors i { display: block; height: 88px; border-bottom: 1px solid var(--line); }
+.doc-colors div { padding: 14px 16px 16px; }
+.doc-colors code { font-size: 13px; }
+.doc-colors p { margin-top: 4px; font-size: 14px; }
+
+.doc-font { display: flex; align-items: center; gap: 24px; padding: 20px 24px; }
+.doc-font b { font-size: 72px; font-weight: 400; line-height: 1; }
+.doc-font h3 { font-family: inherit; }
+.doc-font p { font-family: var(--font-dm-sans), sans-serif; font-size: 14px; }
+
+.doc-type { margin-top: 16px; padding: 4px 24px; }
+
+.doc-type > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.doc-type > div + div { border-top: 1px solid var(--line); }
+.doc-type dt,
+.doc-type dd:last-child { font-size: 14px; }
+
+@media (max-width: 760px) {
+  .doc { padding: 20px; }
+  .doc-hero { padding: 28px 24px; }
+  .doc-columns,
+  .doc-features { grid-template-columns: minmax(0, 1fr); }
+  .doc-colors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc-type > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

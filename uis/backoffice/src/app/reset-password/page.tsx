@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ResetPasswordForm } from "@/components/reset-password-form";
 
 export const metadata: Metadata = {
-  title: "Restablecer contrasena - TrackFlow Backoffice",
+  title: "Reset password - TrackFlow Backoffice",
 };
 
 export default function ResetPasswordPage() {

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { LoginForm } from "@/components/login-form";
 
 export const metadata: Metadata = {
-  title: "Iniciar sesion - TrackFlow Backoffice",
+  title: "Sign in - TrackFlow Backoffice",
 };
 
 export default function LoginPage() {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
+import { DemoBanner } from "@/components/demo-banner";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { GlobalErrorListener } from "@/components/global-error-listener";
 import { RouteTracker } from "@/components/route-tracker";
@@ -18,7 +19,7 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: "TrackFlow Backoffice",
-  description: "Aplicacion interna para operaciones y gestion de candidatos.",
+  description: "Internal operations app for TrackFlow.",
 };
 
 export default function RootLayout({
@@ -27,8 +28,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${dmSans.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+    <html lang="en" className={`${dmSans.variable} ${spaceGrotesk.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <DemoBanner />
         <GlobalErrorListener />
         <RouteTracker />
         <ErrorBoundary>

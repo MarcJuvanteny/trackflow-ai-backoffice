@@ -5,16 +5,16 @@ import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { ChatConnectionState, useCxChat } from "@/lib/use-cx-chat";
 
 const EXAMPLE_QUESTIONS = [
-  "¿Dónde está mi pedido?",
-  "¿Cuál es la ventana de devolución estándar?",
-  "¿Qué transportista cubre mejor Aragón rural?",
+  "Where is my order?",
+  "What is the standard return window?",
+  "Which carrier best covers rural Aragon?",
 ];
 
 function connectionLabel(state: ChatConnectionState) {
-  if (state.status === "open") return "Conectado";
-  if (state.status === "connecting") return "Conectando...";
-  if (state.status === "unauthorized") return "Sin sesion -- vuelve a iniciar sesion";
-  return `Reconectando en ${Math.ceil(state.retryInMs / 1000)}s (intento ${state.attempt})`;
+  if (state.status === "open") return "Connected";
+  if (state.status === "connecting") return "Connecting...";
+  if (state.status === "unauthorized") return "Signed out. Please sign in again";
+  return `Reconnecting in ${Math.ceil(state.retryInMs / 1000)}s (attempt ${state.attempt})`;
 }
 
 // Hito 10 Parte 2 (CONTEXT10.md): chat con el First-line CX agent por
@@ -53,7 +53,7 @@ export function KnowledgeQueryPanel() {
   return (
     <div className="card chat-panel">
       <div className="section-header-row">
-        <p className="panel-title">Agente de atencion al cliente</p>
+        <p className="panel-title">Customer service agent</p>
         <span className="chat-connection-pill" data-state={connection.status} role="status">
           {connectionLabel(connection)}
         </span>
@@ -61,7 +61,7 @@ export function KnowledgeQueryPanel() {
 
       <div className="chat-messages" aria-live="polite">
         {messages.length === 0 ? (
-          <p className="knowledge-status">Escribe una pregunta: seguimiento de pedidos, devoluciones o dudas frecuentes.</p>
+          <p className="knowledge-status">Ask about order tracking, returns or common questions.</p>
         ) : (
           messages.map((message) => (
             <div
@@ -73,13 +73,13 @@ export function KnowledgeQueryPanel() {
                 {message.text}
                 {message.status === "streaming" ? <span className="chat-caret" aria-hidden="true" /> : null}
               </p>
-              {message.status === "interrupted" ? <span className="chat-message-tag">Interrumpida</span> : null}
+              {message.status === "interrupted" ? <span className="chat-message-tag">Interrupted</span> : null}
             </div>
           ))
         )}
         {awaitingAnswer && isOpen ? (
           <p className="chat-thinking" role="status">
-            El agente está buscando la respuesta…
+            The agent is looking for the answer…
           </p>
         ) : null}
         <div ref={listEndRef} />
@@ -94,8 +94,8 @@ export function KnowledgeQueryPanel() {
           onKeyDown={onKeyDown}
           placeholder={
             isGenerating
-              ? "Escribe para interrumpir y redirigir la respuesta..."
-              : "Ej: ¿cuál es la ventana de devolución estándar?"
+              ? "Type to interrupt and redirect the answer..."
+              : "E.g. What is the standard return window?"
           }
           rows={2}
           disabled={!isOpen}
@@ -103,17 +103,17 @@ export function KnowledgeQueryPanel() {
         <div className="chat-composer-actions">
           {isGenerating ? (
             <button type="button" className="secondary-button" onClick={stop} disabled={!isOpen}>
-              Detener
+              Stop
             </button>
           ) : null}
           <button type="submit" className="primary-button" disabled={!isOpen || !draft.trim()}>
-            {isGenerating ? "Interrumpir y enviar" : "Enviar"}
+            {isGenerating ? "Interrupt and send" : "Send"}
           </button>
         </div>
       </form>
 
       <div className="knowledge-examples">
-        <span>Ejemplos:</span>
+        <span>Examples:</span>
         {EXAMPLE_QUESTIONS.map((example) => (
           <button
             key={example}

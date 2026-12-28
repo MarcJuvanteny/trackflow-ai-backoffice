@@ -2,65 +2,65 @@ import { BackofficeShell } from "@/components/backoffice-shell";
 import { getHito2DashboardResult } from "@/lib/hito2";
 
 const categoryLabels: Record<string, string> = {
-  fashion: "Moda",
-  electronics: "Electronica",
-  cosmetics: "Cosmetica",
-  home: "Hogar",
-  other: "Otros",
+  fashion: "Fashion",
+  electronics: "Electronics",
+  cosmetics: "Cosmetics",
+  home: "Home",
+  other: "Other",
 };
 
 export default function Home() {
   const result = getHito2DashboardResult();
 
   const validations = [
-    { label: "Productos", ok: result.validationSummary.productsValid },
-    { label: "Envio", ok: result.validationSummary.shipmentValid },
-    { label: "Transportistas", ok: result.validationSummary.carriersValid },
+    { label: "Products", ok: result.validationSummary.productsValid },
+    { label: "Shipment", ok: result.validationSummary.shipmentValid },
+    { label: "Carriers", ok: result.validationSummary.carriersValid },
   ];
 
   return (
     <BackofficeShell
       activeKey="summary"
-      title="Resumen"
-      subtitle="Estado general de la operacion de un vistazo."
+      title="Overview"
+      subtitle="The state of the operation at a glance."
     >
       <div className="cards">
         <article className="card">
-          <h2>Valor inventario</h2>
-          <div className="metric">${result.inventoryValueUSD.toLocaleString("es-ES")}</div>
+          <h2>Inventory value</h2>
+          <div className="metric">${result.inventoryValueUSD.toLocaleString("en-US")}</div>
         </article>
 
         <article className="card">
-          <h2>SKUs con stock bajo</h2>
+          <h2>Low-stock SKUs</h2>
           <div className="metric">{result.lowStockSkus.length}</div>
         </article>
 
         <article className="card">
-          <h2>Transportista recomendado</h2>
+          <h2>Recommended carrier</h2>
           <div className="metric">
-            {result.recommendedCarrier ? result.recommendedCarrier.name : "Sin candidato"}
+            {result.recommendedCarrier ? result.recommendedCarrier.name : "No match"}
           </div>
         </article>
       </div>
 
       <div className="home-detail-grid">
         <article className="card">
-          <h3 className="panel-title">Recomendacion de transporte</h3>
+          <h3 className="panel-title">Shipping recommendation</h3>
           <p>
-            Mejor opcion: <strong>{result.recommendedCarrier?.name || "N/A"}</strong> · Puntuacion{" "}
-            {result.recommendedCarrier?.score ?? 0} · Coste estimado ${result.recommendedCarrier?.costUSD ?? 0}
+            Best option: <strong>{result.recommendedCarrier?.name || "N/A"}</strong> · Score{" "}
+            {result.recommendedCarrier?.score ?? 0} · Estimated cost ${result.recommendedCarrier?.costUSD ?? 0}
           </p>
           <div className="category-chip-list home-category-chips">
             {Object.entries(result.categoryCount as Record<string, number>).map(([category, count]) => (
               <span key={category} className="category-chip">
-                {categoryLabels[category.toLowerCase()] ?? category}: {count.toLocaleString("es-ES")}
+                {categoryLabels[category.toLowerCase()] ?? category}: {count.toLocaleString("en-US")}
               </span>
             ))}
           </div>
         </article>
 
         <article className="card">
-          <h3 className="panel-title">Validacion de datos</h3>
+          <h3 className="panel-title">Data validation</h3>
           <div className="category-chip-list">
             {validations.map((item) => (
               <span key={item.label} className={item.ok ? "badge-ok" : "badge-warn"}>

@@ -5,8 +5,8 @@ export default function InventoryProductsPage() {
   return (
     <BackofficeShell
       activeKey="inventory-products"
-      title="Inventario · Productos"
-      subtitle="Consulta el stock actual por producto y crea ordenes de entrada o salida por fila."
+      title="Inventory · Products"
+      subtitle="Check current stock and create inbound or outbound orders."
     >
       <InventoryProductsPanel />
     </BackofficeShell>

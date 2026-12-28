@@ -64,7 +64,7 @@ export function InventoryOutboundOrderPanel() {
   const requestedQuantity = Number(formState.quantity || 0);
   const stockWarning =
     selectedProduct && requestedQuantity > 0 && requestedQuantity > selectedProduct.current_stock
-      ? `La cantidad solicitada (${requestedQuantity}) supera el stock actual (${selectedProduct.current_stock}).`
+      ? `The requested quantity (${requestedQuantity}) exceeds current stock (${selectedProduct.current_stock}).`
       : null;
 
   async function loadProducts() {
@@ -83,7 +83,7 @@ export function InventoryOutboundOrderPanel() {
       }
     } catch (error) {
       setProducts([]);
-      setLoadError(getErrorMessage(error, "No se pudo cargar el listado de productos."));
+      setLoadError(getErrorMessage(error, "Could not load the product list."));
     } finally {
       setIsLoadingProducts(false);
     }
@@ -105,7 +105,7 @@ export function InventoryOutboundOrderPanel() {
     setQuantityInlineError(null);
 
     if (!selectedProduct) {
-      setSubmitError("Selecciona un producto valido antes de enviar.");
+      setSubmitError("Select a valid product before submitting.");
       return;
     }
 
@@ -140,7 +140,7 @@ export function InventoryOutboundOrderPanel() {
         quantity: "",
         tracking_number: "",
       }));
-      setSubmitSuccess(`Salida registrada correctamente para ${selectedProduct.name}.`);
+      setSubmitSuccess(`Outbound order logged for ${selectedProduct.name}.`);
 
       try {
         const refreshedProduct = await inventoryApi.getProduct(selectedProduct.id);
@@ -164,7 +164,7 @@ export function InventoryOutboundOrderPanel() {
       if (error instanceof InventoryApiError && error.status === 400) {
         setQuantityInlineError(error.message);
       } else {
-        setSubmitError(getErrorMessage(error, "No se pudo crear la orden de salida."));
+        setSubmitError(getErrorMessage(error, "Could not create the outbound order."));
       }
     } finally {
       setIsSubmitting(false);
@@ -175,26 +175,26 @@ export function InventoryOutboundOrderPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Orden de salida</div>
-          <h2 className="panel-title">Registrar despacho o perdida</h2>
-          <p className="analysis-copy">Selecciona el producto y registra un despacho o una perdida de stock.</p>
+          <div className="eyebrow">Outbound order</div>
+          <h2 className="panel-title">Log a dispatch or loss</h2>
+          <p className="analysis-copy">Select the product and log a dispatch or a stock loss.</p>
         </div>
       </section>
 
       <section className="card supplier-form-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Formulario</h3>
-            <p className="section-caption">Si el tipo es dispatch, tracking_number es obligatorio. Si es loss, se envia null.</p>
+            <h3 className="panel-title">Order details</h3>
+            <p className="section-caption">A tracking number is required for dispatches.</p>
           </div>
         </div>
 
-        {isLoadingProducts ? <p className="empty-state-inline">Cargando productos...</p> : null}
+        {isLoadingProducts ? <p className="empty-state-inline">Loading products...</p> : null}
         {loadError ? (
           <p className="feedback-error">
             {loadError}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void loadProducts()}>
-              Reintentar
+              Retry
             </button>
           </p>
         ) : null}
@@ -204,14 +204,14 @@ export function InventoryOutboundOrderPanel() {
 
         <form className="supplier-form-grid" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>Producto</span>
+            <span>Product</span>
             <select
               value={formState.sku_id}
               onChange={(event) => setFormState((current) => ({ ...current, sku_id: event.target.value }))}
               required
               disabled={isLoadingProducts || !products.length}
             >
-              {!products.length ? <option value="">Sin productos disponibles</option> : null}
+              {!products.length ? <option value="">No products available</option> : null}
               {products.map((product) => (
                 <option key={product.id} value={product.id}>
                   {product.name} ({product.sku})
@@ -221,17 +221,17 @@ export function InventoryOutboundOrderPanel() {
           </label>
 
           <label className="field-block">
-            <span>Almacen</span>
+            <span>Warehouse</span>
             <input type="text" value={selectedProduct?.warehouse || "-"} readOnly />
           </label>
 
           <label className="field-block">
-            <span>Stock actual</span>
+            <span>Current stock</span>
             <input type="text" value={selectedProduct ? String(selectedProduct.current_stock) : "-"} readOnly />
           </label>
 
           <label className="field-block">
-            <span>Cantidad</span>
+            <span>Quantity</span>
             <input
               type="number"
               min="1"
@@ -245,13 +245,13 @@ export function InventoryOutboundOrderPanel() {
           </label>
 
           <label className="field-block">
-            <span>Tipo de salida</span>
+            <span>Outbound type</span>
             <select
               value={formState.exit_type}
               onChange={(event) => setFormState((current) => ({ ...current, exit_type: event.target.value as StockExitType }))}
             >
-              <option value="dispatch">dispatch</option>
-              <option value="loss">loss</option>
+              <option value="dispatch">Dispatch</option>
+              <option value="loss">Loss</option>
             </select>
           </label>
 
@@ -262,14 +262,14 @@ export function InventoryOutboundOrderPanel() {
               value={formState.tracking_number}
               onChange={(event) => setFormState((current) => ({ ...current, tracking_number: event.target.value }))}
               required={formState.exit_type === "dispatch"}
-              placeholder={formState.exit_type === "dispatch" ? "Obligatorio para dispatch" : "Se ignora para loss"}
+              placeholder={formState.exit_type === "dispatch" ? "Required for dispatches" : "Not used for losses"}
               disabled={formState.exit_type === "loss"}
             />
           </label>
 
           <div className="field-block-wide supplier-form-actions">
             <button type="submit" className="primary-button" disabled={isSubmitting || isLoadingProducts || !products.length}>
-              {isSubmitting ? "Enviando..." : "Registrar salida"}
+              {isSubmitting ? "Sending..." : "Log outbound order"}
             </button>
           </div>
         </form>

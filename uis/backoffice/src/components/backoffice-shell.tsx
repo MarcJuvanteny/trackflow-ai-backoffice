@@ -6,14 +6,14 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 
 const navItems = [
-  { href: "/", label: "Resumen", key: "summary" },
-  { href: "/inventory/products", label: "Inventario", key: "inventory-products" },
-  { href: "/incidents-analysis", label: "Analisis de incidencias", key: "incidents" },
-  { href: "/incidents", label: "Gestion de incidencias", key: "incidents-management" },
-  { href: "/suppliers", label: "Proveedores", key: "suppliers" },
-  { href: "/knowledge", label: "Base de conocimiento", key: "knowledge" },
-  { href: "/rfp", label: "Recepcion de RFPs", key: "rfp" },
-  { href: "/account/profile", label: "Mi cuenta", key: "account" },
+  { href: "/", label: "Overview", key: "summary" },
+  { href: "/inventory/products", label: "Inventory", key: "inventory-products" },
+  { href: "/incidents-analysis", label: "Incident analysis", key: "incidents" },
+  { href: "/incidents", label: "Incident management", key: "incidents-management" },
+  { href: "/suppliers", label: "Suppliers", key: "suppliers" },
+  { href: "/knowledge", label: "Knowledge base", key: "knowledge" },
+  { href: "/rfp", label: "RFP intake", key: "rfp" },
+  { href: "/account/profile", label: "My account", key: "account" },
 ];
 
 type BackofficeShellProps = {
@@ -34,7 +34,7 @@ export function BackofficeShell({ activeKey, title, subtitle, children }: Backof
 
   return (
     <div className="backoffice-shell">
-      <aside className="sidebar" aria-label="Navegacion interna de backoffice">
+      <aside className="sidebar" aria-label="Backoffice navigation">
         <div className="brand">
           {/* Mismo isotipo que el logo de uis/website. */}
           <span className="brand-mark" aria-hidden="true">
@@ -74,7 +74,7 @@ export function BackofficeShell({ activeKey, title, subtitle, children }: Backof
             <div className="topbar-session">
               {user ? <span className="topbar-email">{user.email}</span> : null}
               <button type="button" className="secondary-button compact-button" onClick={onLogout}>
-                Cerrar sesion
+                Sign out
               </button>
             </div>
           </div>

@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       return (
         <div className="auth-guard-loading">
-          <p>Ha ocurrido un error inesperado. Recarga la pagina para continuar.</p>
+          <p>An unexpected error occurred. Reload the page to continue.</p>
         </div>
       );
     }

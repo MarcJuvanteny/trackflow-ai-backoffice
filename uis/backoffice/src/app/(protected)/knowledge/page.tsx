@@ -5,8 +5,8 @@ export default function KnowledgePage() {
   return (
     <BackofficeShell
       activeKey="knowledge"
-      title="Base de conocimiento"
-      subtitle="Chatea en tiempo real con el agente de primera linea de TrackFlow — seguimiento, devoluciones y preguntas frecuentes."
+      title="Knowledge base"
+      subtitle="Chat with the first-line agent about tracking, returns and common questions."
     >
       <KnowledgeQueryPanel />
     </BackofficeShell>

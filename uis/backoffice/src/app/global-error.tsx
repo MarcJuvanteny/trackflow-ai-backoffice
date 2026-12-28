@@ -20,10 +20,10 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
   }, [error]);
 
   return (
-    <html lang="es">
+    <html lang="en">
       <body className="min-h-full flex flex-col">
         <div className="auth-guard-loading">
-          <p>Ha ocurrido un error critico. Recarga la pagina para continuar.</p>
+          <p>A critical error occurred. Reload the page to continue.</p>
         </div>
       </body>
     </html>

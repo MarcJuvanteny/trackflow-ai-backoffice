@@ -68,7 +68,7 @@ export function InventoryInboundOrderPanel() {
       }
     } catch (error) {
       setProducts([]);
-      setLoadError(getErrorMessage(error, "No se pudo cargar el listado de productos."));
+      setLoadError(getErrorMessage(error, "Could not load the product list."));
     } finally {
       setIsLoadingProducts(false);
     }
@@ -89,7 +89,7 @@ export function InventoryInboundOrderPanel() {
     setSubmitSuccess(null);
 
     if (!selectedProduct) {
-      setSubmitError("Selecciona un producto valido antes de enviar.");
+      setSubmitError("Select a valid product before submitting.");
       return;
     }
 
@@ -118,7 +118,7 @@ export function InventoryInboundOrderPanel() {
       });
 
       setFormState((current) => ({ ...current, quantity: "", reference: "" }));
-      setSubmitSuccess(`Entrada registrada correctamente para ${selectedProduct.name}.`);
+      setSubmitSuccess(`Inbound order logged for ${selectedProduct.name}.`);
 
       try {
         const refreshedProduct = await inventoryApi.getProduct(selectedProduct.id);
@@ -139,7 +139,7 @@ export function InventoryInboundOrderPanel() {
         // Best-effort telemetry check only — does not affect the submitted order.
       }
     } catch (error) {
-      setSubmitError(getErrorMessage(error, "No se pudo crear la orden de entrada."));
+      setSubmitError(getErrorMessage(error, "Could not create the inbound order."));
     } finally {
       setIsSubmitting(false);
     }
@@ -149,26 +149,26 @@ export function InventoryInboundOrderPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Orden de entrada</div>
-          <h2 className="panel-title">Registrar recepcion de stock</h2>
-          <p className="analysis-copy">Selecciona el producto y registra la recepcion de stock.</p>
+          <div className="eyebrow">Inbound order</div>
+          <h2 className="panel-title">Log received stock</h2>
+          <p className="analysis-copy">Select the product and log the stock received.</p>
         </div>
       </section>
 
       <section className="card supplier-form-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Formulario</h3>
-            <p className="section-caption">Tras enviar correctamente, el formulario limpia cantidad y referencia.</p>
+            <h3 className="panel-title">Order details</h3>
+            <p className="section-caption">Quantity and reference are cleared after each submission.</p>
           </div>
         </div>
 
-        {isLoadingProducts ? <p className="empty-state-inline">Cargando productos...</p> : null}
+        {isLoadingProducts ? <p className="empty-state-inline">Loading products...</p> : null}
         {loadError ? (
           <p className="feedback-error">
             {loadError}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void loadProducts()}>
-              Reintentar
+              Retry
             </button>
           </p>
         ) : null}
@@ -178,14 +178,14 @@ export function InventoryInboundOrderPanel() {
 
         <form className="supplier-form-grid" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>Producto</span>
+            <span>Product</span>
             <select
               value={formState.sku_id}
               onChange={(event) => setFormState((current) => ({ ...current, sku_id: event.target.value }))}
               required
               disabled={isLoadingProducts || !products.length}
             >
-              {!products.length ? <option value="">Sin productos disponibles</option> : null}
+              {!products.length ? <option value="">No products available</option> : null}
               {products.map((product) => (
                 <option key={product.id} value={product.id}>
                   {product.name} ({product.sku})
@@ -195,12 +195,12 @@ export function InventoryInboundOrderPanel() {
           </label>
 
           <label className="field-block">
-            <span>Almacen</span>
+            <span>Warehouse</span>
             <input type="text" value={selectedProduct?.warehouse || "-"} readOnly />
           </label>
 
           <label className="field-block">
-            <span>Cantidad</span>
+            <span>Quantity</span>
             <input
               type="number"
               min="1"
@@ -212,7 +212,7 @@ export function InventoryInboundOrderPanel() {
           </label>
 
           <label className="field-block">
-            <span>Referencia</span>
+            <span>Reference</span>
             <input
               type="text"
               value={formState.reference}
@@ -223,7 +223,7 @@ export function InventoryInboundOrderPanel() {
 
           <div className="field-block-wide supplier-form-actions">
             <button type="submit" className="primary-button" disabled={isSubmitting || isLoadingProducts || !products.length}>
-              {isSubmitting ? "Enviando..." : "Registrar entrada"}
+              {isSubmitting ? "Sending..." : "Log inbound order"}
             </button>
           </div>
         </form>

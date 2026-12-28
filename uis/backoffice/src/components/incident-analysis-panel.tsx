@@ -15,6 +15,11 @@ type AnalysisSummary = {
   average_satisfaction_closed_cases_with_score: number | null;
 };
 
+type AnalysisTask = { status: string; result: AnalysisSummary | null };
+
+const TASK_POLL_MS = 1000;
+const TASK_TIMEOUT_MS = 120_000;
+
 function formatEntries(record: Record<string, number>) {
   return Object.entries(record).sort((left, right) => right[1] - left[1]);
 }
@@ -27,6 +32,7 @@ export function IncidentAnalysisPanel() {
   const [isExporting, setIsExporting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [summary, setSummary] = useState<AnalysisSummary | null>(null);
+  const [taskId, setTaskId] = useState<string | null>(null);
 
   const invalidEntries = useMemo(
     () => formatEntries(summary?.invalid_records_by_problem_type || {}),
@@ -56,9 +62,24 @@ export function IncidentAnalysisPanel() {
     assignFile(event.dataTransfer.files?.[0] || null);
   }
 
+  // El analisis corre en un worker de Celery: la API responde 202 con un
+  // task_id y el resumen se recoge en GET /tasks/{task_id}.
+  async function waitForSummary(id: string): Promise<AnalysisSummary> {
+    const deadline = Date.now() + TASK_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      const response = await authFetch(`/tasks/${id}`);
+      if (!response.ok) throw new Error("Could not check the analysis status.");
+      const task = (await response.json()) as AnalysisTask;
+      if (task.status === "success" && task.result) return task.result;
+      if (task.status === "failure") throw new Error("The analysis failed. Check the CSV format.");
+      await new Promise((resolve) => setTimeout(resolve, TASK_POLL_MS));
+    }
+    throw new Error("The analysis is taking too long. Try again later.");
+  }
+
   async function submitFile() {
     if (!selectedFile) {
-      setErrorMessage("Selecciona un CSV antes de lanzar el analisis.");
+      setErrorMessage("Select a CSV before running the analysis.");
       return;
     }
 
@@ -67,6 +88,8 @@ export function IncidentAnalysisPanel() {
 
     setIsSubmitting(true);
     setErrorMessage(null);
+    setSummary(null);
+    setTaskId(null);
 
     try {
       const response = await authFetch("/api/incidents/analyze", {
@@ -76,30 +99,31 @@ export function IncidentAnalysisPanel() {
 
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        setSummary(null);
-        setErrorMessage(data?.detail || "No se pudo analizar el fichero.");
+        setErrorMessage(data?.detail || "Could not analyze the file.");
         return;
       }
 
-      setSummary(data as AnalysisSummary);
-    } catch {
-      setSummary(null);
-      setErrorMessage("No se pudo conectar con la API de incidencias.");
+      const { task_id } = data as { task_id: string };
+      setSummary(await waitForSummary(task_id));
+      setTaskId(task_id);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Could not reach the incidents API.");
     } finally {
       setIsSubmitting(false);
     }
   }
 
   async function downloadResults() {
+    if (!taskId) return;
     setIsExporting(true);
     setErrorMessage(null);
 
     try {
-      const response = await authFetch("/api/incidents/results/export");
+      const response = await authFetch(`/api/incidents/results/export?task_id=${encodeURIComponent(taskId)}`);
 
       if (!response.ok) {
         const data = await response.json().catch(() => null);
-        setErrorMessage(data?.detail || "No se pudo descargar el resultado.");
+        setErrorMessage(data?.detail || "Could not download the result.");
         return;
       }
 
@@ -111,7 +135,7 @@ export function IncidentAnalysisPanel() {
       link.click();
       URL.revokeObjectURL(downloadUrl);
     } catch {
-      setErrorMessage("No se pudo conectar con la API para descargar el resultado.");
+      setErrorMessage("Could not reach the API to download the result.");
     } finally {
       setIsExporting(false);
     }
@@ -120,11 +144,10 @@ export function IncidentAnalysisPanel() {
   return (
     <div className="analysis-grid">
       <section className="card analysis-intro-card">
-        <div className="eyebrow">Analisis de incidencias</div>
-        <h2 className="panel-title">Carga un CSV y analiza calidad y operacion en un solo paso</h2>
+        <div className="eyebrow">Incident analysis</div>
+        <h2 className="panel-title">Upload a CSV and check quality and operations in one step</h2>
         <p className="analysis-copy">
-          Arrastra el fichero exportado del helpdesk o selecciona un CSV manualmente. Obtendras el resumen
-          operativo, los registros invalidos y el indice de satisfaccion en cerrados.
+          Drop the helpdesk export or pick a CSV. You get an operational summary, the invalid records and the satisfaction score for closed cases.
         </p>
 
         <label
@@ -137,18 +160,18 @@ export function IncidentAnalysisPanel() {
           onDrop={onDrop}
         >
           <input type="file" accept=".csv,text/csv" onChange={onFileChange} className="sr-only" />
-          <span className="upload-kicker">CSV / multipart</span>
-          <strong>{selectedFile ? selectedFile.name : "Arrastra tu CSV aqui"}</strong>
+          <span className="upload-kicker">CSV file</span>
+          <strong>{selectedFile ? selectedFile.name : "Drop your CSV here"}</strong>
           <span>
             {selectedFile
-              ? `${Math.max(1, Math.round(selectedFile.size / 1024))} KB listos para enviar`
-              : "o haz clic para seleccionarlo desde tu equipo"}
+              ? `${Math.max(1, Math.round(selectedFile.size / 1024))} KB ready to upload`
+              : "or click to choose a file"}
           </span>
         </label>
 
         <div className="analysis-actions">
           <button type="button" className="primary-button" onClick={submitFile} disabled={isSubmitting}>
-            {isSubmitting ? "Analizando..." : "Analizar incidencias"}
+            {isSubmitting ? "Analyzing..." : "Analyze incidents"}
           </button>
           <button
             type="button"
@@ -157,7 +180,7 @@ export function IncidentAnalysisPanel() {
             disabled={!summary || isExporting}
             onClick={() => void downloadResults()}
           >
-            {isExporting ? "Descargando..." : "Descargar resultados CSV"}
+            {isExporting ? "Downloading..." : "Download results as CSV"}
           </button>
         </div>
 
@@ -166,15 +189,15 @@ export function IncidentAnalysisPanel() {
 
       <section className="cards analysis-metrics">
         <article className="card metric-card">
-          <h2>Total procesados</h2>
+          <h2>Processed</h2>
           <div className="metric">{summary?.total_processed_incidents ?? "-"}</div>
         </article>
         <article className="card metric-card">
-          <h2>Validos</h2>
+          <h2>Valid</h2>
           <div className="metric">{summary?.total_valid_incidents ?? "-"}</div>
         </article>
         <article className="card metric-card">
-          <h2>Invalidos</h2>
+          <h2>Invalid</h2>
           <div className="metric">{summary?.total_invalid_incidents ?? "-"}</div>
         </article>
       </section>
@@ -182,29 +205,29 @@ export function IncidentAnalysisPanel() {
       <section className="card analysis-summary-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Resumen de resultados</h3>
-            <p className="section-caption">Metricas generales, categoria, estado e indice de satisfaccion.</p>
+            <h3 className="panel-title">Results summary</h3>
+            <p className="section-caption">Breakdown by category and status, plus satisfaction score.</p>
           </div>
           <div className="summary-pill">
-            Satisfaccion cerrados: {summary?.average_satisfaction_closed_cases_with_score ?? "N/D"}
+            Closed-case satisfaction: {summary?.average_satisfaction_closed_cases_with_score ?? "N/D"}
           </div>
         </div>
 
         <div className="summary-columns">
           <div>
-            <h4 className="table-title">Por categoria</h4>
+            <h4 className="table-title">By category</h4>
             <ul className="summary-list">
               {categoryEntries.length ? categoryEntries.map(([label, value]) => (
                 <li key={label}><span>{label}</span><strong>{value}</strong></li>
-              )) : <li><span>Sin datos</span><strong>-</strong></li>}
+              )) : <li><span>No data</span><strong>-</strong></li>}
             </ul>
           </div>
           <div>
-            <h4 className="table-title">Por estado</h4>
+            <h4 className="table-title">By status</h4>
             <ul className="summary-list">
               {statusEntries.length ? statusEntries.map(([label, value]) => (
                 <li key={label}><span>{label}</span><strong>{value}</strong></li>
-              )) : <li><span>Sin datos</span><strong>-</strong></li>}
+              )) : <li><span>No data</span><strong>-</strong></li>}
             </ul>
           </div>
         </div>
@@ -213,18 +236,18 @@ export function IncidentAnalysisPanel() {
       <section className="card analysis-invalid-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Registros invalidos</h3>
-            <p className="section-caption">Se informa si el fichero contiene invalidos y cuantos hay de cada tipo.</p>
+            <h3 className="panel-title">Invalid records</h3>
+            <p className="section-caption">How many records were rejected, by reason.</p>
           </div>
           <div className={summary?.total_invalid_incidents ? "badge-warn" : "badge-ok"}>
-            {summary ? `${summary.total_invalid_incidents} invalidos` : "Esperando analisis"}
+            {summary ? `${summary.total_invalid_incidents} invalid` : "Waiting for analysis"}
           </div>
         </div>
 
         <ul className="summary-list summary-list-compact">
           {invalidEntries.length ? invalidEntries.map(([label, value]) => (
             <li key={label}><span>{label}</span><strong>{value}</strong></li>
-          )) : <li><span>No se detectaron registros invalidos</span><strong>0</strong></li>}
+          )) : <li><span>No invalid records found</span><strong>0</strong></li>}
         </ul>
       </section>
     </div>

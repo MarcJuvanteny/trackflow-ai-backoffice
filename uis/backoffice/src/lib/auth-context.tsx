@@ -2,6 +2,7 @@
 
 import { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import "@/demo/demo-mode";
 import { extractErrorMessage } from "@/lib/api-errors";
 import { API_BASE_URL, clearStoredToken, getStoredToken, setStoredToken } from "@/lib/auth";
 import { HttpMethod, identify, resetSession, timedFetch, track } from "@/services/telemetry";
@@ -105,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         service: "incidents-api",
       });
     } catch {
-      throw new Error("No se pudo conectar con el servidor. Verifica tu conexion e intentalo de nuevo.");
+      throw new Error("Could not reach the server. Check your connection and try again.");
     }
 
     if (response.status === 401) {
@@ -157,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           source_screen: sourceScreen,
           attempt_number_in_session: attemptNumber,
         });
-        throw new Error("No se pudo conectar con el servidor. Verifica tu conexion e intentalo de nuevo.");
+        throw new Error("Could not reach the server. Check your connection and try again.");
       }
 
       const data = await parseJsonSafely(response);
@@ -170,7 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           source_screen: sourceScreen,
           attempt_number_in_session: attemptNumber,
         });
-        throw new Error(extractErrorMessage(data, "Credenciales invalidas."));
+        throw new Error(extractErrorMessage(data, "Invalid credentials."));
       }
 
       const tokenPayload = data as { access_token: string; expires_in: number };

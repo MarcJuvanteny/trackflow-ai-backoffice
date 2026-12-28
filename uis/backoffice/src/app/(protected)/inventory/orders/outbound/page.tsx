@@ -5,8 +5,8 @@ export default function InventoryOutboundOrderPage() {
   return (
     <BackofficeShell
       activeKey="inventory-products"
-      title="Inventario · Orden de salida"
-      subtitle="Registra despachos o perdidas de stock."
+      title="Inventory · Outbound order"
+      subtitle="Log dispatches or stock losses."
     >
       <InventoryOutboundOrderPanel />
     </BackofficeShell>

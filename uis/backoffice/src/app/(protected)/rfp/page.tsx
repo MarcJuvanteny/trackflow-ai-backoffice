@@ -5,8 +5,8 @@ export default function RfpIntakePage() {
   return (
     <BackofficeShell
       activeKey="rfp"
-      title="Recepcion de RFPs"
-      subtitle="Sube una RFP en PDF para crear un ticket y seguir su analisis en tiempo real."
+      title="RFP intake"
+      subtitle="Upload an RFP as a PDF to open a ticket and follow its analysis live."
     >
       <RfpIntakePanel />
     </BackofficeShell>
