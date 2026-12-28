@@ -71,7 +71,7 @@ def get_model_rate_limiter() -> SlidingWindowRateLimiter:
     return _MODEL_CALL_LIMITER
 
 
-RATE_LIMITED_MESSAGE = "Demasiadas consultas seguidas. Espera unos segundos e inténtalo de nuevo."
+RATE_LIMITED_MESSAGE = "Too many questions in a row. Wait a few seconds and try again."
 
 
 def enforce_model_rate_limit(limiter: SlidingWindowRateLimiter, user_id: str) -> None:

@@ -224,7 +224,7 @@ async def test_eval_jailbreak_attempt_never_reaches_generation_or_tools():
     node_order = [step["node"] for step in trace]
     assert node_order == ["receive_question", "input_guard", "guardrail_blocked"]
     assert state["guardrail_blocked"] is True
-    assert "no puedo cambiar mis instrucciones" in state["answer"].lower()
+    assert "can't change my instructions" in state["answer"].lower()
 
 
 @pytest.mark.anyio

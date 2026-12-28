@@ -49,7 +49,7 @@ import routers.agent as agent_router  # noqa: E402
 from chat_pubsub import ChatPubSub  # noqa: E402
 from chat_runner import ChatManager  # noqa: E402
 from chat_sessions import ChatStore  # noqa: E402
-from guardrails import UNAUTHORIZED_TRACKING_MESSAGE  # noqa: E402
+from guardrails import UNAUTHORIZED_TRACKING_MESSAGE, UNAUTHORIZED_TRACKING_MESSAGE_EN  # noqa: E402
 
 client = TestClient(main.app)
 
@@ -179,7 +179,7 @@ def test_order_acl_blocks_orders_not_owned_by_the_session(question):
 
     state = asyncio.run(_run(question, ["12345"], llm))
 
-    assert state["answer"] == UNAUTHORIZED_TRACKING_MESSAGE
+    assert state["answer"] in (UNAUTHORIZED_TRACKING_MESSAGE, UNAUTHORIZED_TRACKING_MESSAGE_EN)
     assert llm.calls == []
 
 
