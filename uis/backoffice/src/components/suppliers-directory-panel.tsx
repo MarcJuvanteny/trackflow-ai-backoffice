@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
+import { useLocale, useT } from "@/i18n/language";
 import { extractErrorMessage } from "@/lib/api-errors";
 import { useAuth } from "@/lib/auth-context";
 
@@ -80,8 +81,8 @@ const initialFormState: FormState = {
   notes: "",
 };
 
-function formatCurrency(rate: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
+function formatCurrency(rate: number, currency: string, locale: string) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     minimumFractionDigits: 2,
@@ -121,6 +122,8 @@ async function requestSuppliers(authFetch: AuthFetch, country: string, category:
 }
 
 export function SuppliersDirectoryPanel() {
+  const t = useT();
+  const locale = useLocale();
   const { authFetch } = useAuth();
   const [suppliers, setSuppliers] = useState<SupplierRecord[]>([]);
   const [selectedCountry, setSelectedCountry] = useState("");
@@ -256,7 +259,7 @@ export function SuppliersDirectoryPanel() {
       const updatedSupplier = data as SupplierRecord;
       setSuppliers((current) => current.map((supplier) => supplier.id === supplierId ? updatedSupplier : supplier));
       setRateDrafts((current) => ({ ...current, [supplierId]: updatedSupplier.rate_per_shipment.toFixed(2) }));
-      setFeedbackSuccess(`Rate updated for ${updatedSupplier.name}.`);
+      setFeedbackSuccess(t("Rate updated for {name}.", { name: updatedSupplier.name }));
     } catch {
       setFeedbackError("Could not reach the API to update the rate.");
     } finally {
@@ -285,7 +288,7 @@ export function SuppliersDirectoryPanel() {
 
       const updatedSupplier = data as SupplierRecord;
       setSuppliers((current) => current.map((item) => item.id === supplier.id ? updatedSupplier : item));
-      setFeedbackSuccess(`Status updated for ${updatedSupplier.name}.`);
+      setFeedbackSuccess(t("Status updated for {name}.", { name: updatedSupplier.name }));
     } catch {
       setFeedbackError("Could not reach the API to change the status.");
     } finally {
@@ -297,24 +300,24 @@ export function SuppliersDirectoryPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Supplier directory</div>
-          <h2 className="panel-title">Carriers, packaging, returns and software in one place</h2>
+          <div className="eyebrow">{t("Supplier directory")}</div>
+          <h2 className="panel-title">{t("Carriers, packaging, returns and software in one place")}</h2>
           <p className="analysis-copy">
-            Filter by market or category, add new agreements, and update rates and status.
+            {t("Filter by market or category, add new agreements, and update rates and status.")}
           </p>
         </div>
 
         <div className="suppliers-summary-strip">
           <article className="supplier-stat-card supplier-stat-card-active">
-            <span>Active</span>
+            <span>{t("Active")}</span>
             <strong>{activeCount}</strong>
           </article>
           <article className="supplier-stat-card supplier-stat-card-suspended">
-            <span>Suspended</span>
+            <span>{t("Suspended")}</span>
             <strong>{suspendedCount}</strong>
           </article>
           <article className="supplier-stat-card">
-            <span>Total shown</span>
+            <span>{t("Total shown")}</span>
             <strong>{suppliers.length}</strong>
           </article>
         </div>
@@ -323,28 +326,28 @@ export function SuppliersDirectoryPanel() {
       <section className="card suppliers-toolbar-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Filters</h3>
-            <p className="section-caption">The list updates as you change country or category.</p>
+            <h3 className="panel-title">{t("Filters")}</h3>
+            <p className="section-caption">{t("The list updates as you change country or category.")}</p>
           </div>
         </div>
 
         <div className="suppliers-filters-grid">
           <label className="field-block">
-            <span>Country</span>
+            <span>{t("Country")}</span>
             <select value={selectedCountry} onChange={(event) => setSelectedCountry(event.target.value)}>
-              <option value="">All</option>
+              <option value="">{t("All")}</option>
               {countryOptions.map((country) => (
-                <option key={country} value={country}>{country}</option>
+                <option key={country} value={country}>{t(country)}</option>
               ))}
             </select>
           </label>
 
           <label className="field-block">
-            <span>Category</span>
+            <span>{t("Category")}</span>
             <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)}>
-              <option value="">All</option>
+              <option value="">{t("All")}</option>
               {categoryOptions.map((category) => (
-                <option key={category} value={category}>{categoryLabels[category] ?? category}</option>
+                <option key={category} value={category}>{t(categoryLabels[category] ?? category)}</option>
               ))}
             </select>
           </label>
@@ -354,33 +357,33 @@ export function SuppliersDirectoryPanel() {
       <section className="card suppliers-table-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">All suppliers</h3>
-            <p className="section-caption">Country, categories, rate and actions for each supplier.</p>
+            <h3 className="panel-title">{t("All suppliers")}</h3>
+            <p className="section-caption">{t("Country, categories, rate and actions for each supplier.")}</p>
           </div>
-          <div className="summary-pill">{isLoading ? "Loading..." : `${suppliers.length} suppliers`}</div>
+          <div className="summary-pill">{isLoading ? t("Loading...") : t("{count} suppliers", { count: suppliers.length })}</div>
         </div>
 
         {listError ? (
           <p className="feedback-error">
-            {listError}{" "}
+            {t(listError)}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshSuppliers()}>
-              Retry
+              {t("Retry")}
             </button>
           </p>
         ) : null}
-        {feedbackError ? <p className="feedback-error">{feedbackError}</p> : null}
-        {feedbackSuccess ? <p className="feedback-success">{feedbackSuccess}</p> : null}
+        {feedbackError ? <p className="feedback-error">{t(feedbackError)}</p> : null}
+        {feedbackSuccess ? <p className="feedback-success">{t(feedbackSuccess)}</p> : null}
 
         <div className="suppliers-table-wrap">
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Supplier</th>
-                <th>Country</th>
-                <th>Categories</th>
-                <th>Rate</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>{t("Supplier")}</th>
+                <th>{t("Country")}</th>
+                <th>{t("Categories")}</th>
+                <th>{t("Rate")}</th>
+                <th>{t("Status")}</th>
+                <th>{t("Actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -393,14 +396,14 @@ export function SuppliersDirectoryPanel() {
                     <td>
                       <div className="supplier-name-cell">
                         <strong>{supplier.name}</strong>
-                        <span>{supplier.service_zone || supplier.contact_email || "No further details"}</span>
+                        <span>{supplier.service_zone || supplier.contact_email || t("No further details")}</span>
                       </div>
                     </td>
-                    <td>{supplier.country}</td>
+                    <td>{t(supplier.country)}</td>
                     <td>
                       <div className="category-chip-list">
                         {(supplier.categories ?? []).map((category) => (
-                          <span key={category} className="category-chip">{categoryLabels[category] ?? category}</span>
+                          <span key={category} className="category-chip">{t(categoryLabels[category] ?? category)}</span>
                         ))}
                       </div>
                     </td>
@@ -413,19 +416,19 @@ export function SuppliersDirectoryPanel() {
                           value={rateDrafts[supplier.id] || ""}
                           onChange={(event) => setRateDrafts((current) => ({ ...current, [supplier.id]: event.target.value }))}
                         />
-                        <span>{formatCurrency(supplier.rate_per_shipment, supplier.currency)}</span>
+                        <span>{formatCurrency(supplier.rate_per_shipment, supplier.currency, locale)}</span>
                       </div>
                     </td>
                     <td>
-                      <span className={statusClass}>{supplier.status === "active" ? "Active" : "Suspended"}</span>
+                      <span className={statusClass}>{supplier.status === "active" ? t("Active") : t("Suspended")}</span>
                     </td>
                     <td>
                       <div className="row-actions">
                         <button type="button" className="secondary-button compact-button" onClick={() => void updateRate(supplier.id)} disabled={isUpdating}>
-                          Save rate
+                          {t("Save rate")}
                         </button>
                         <button type="button" className="primary-button compact-button" onClick={() => void toggleStatus(supplier)} disabled={isUpdating}>
-                          {supplier.status === "active" ? "Suspend" : "Activate"}
+                          {supplier.status === "active" ? t("Suspend") : t("Activate")}
                         </button>
                       </div>
                     </td>
@@ -436,7 +439,7 @@ export function SuppliersDirectoryPanel() {
               {!isLoading && !listError && !suppliers.length ? (
                 <tr>
                   <td colSpan={6}>
-                    <div className="empty-state-inline">No suppliers match these filters.</div>
+                    <div className="empty-state-inline">{t("No suppliers match these filters.")}</div>
                   </td>
                 </tr>
               ) : null}
@@ -448,14 +451,14 @@ export function SuppliersDirectoryPanel() {
       <section className="card supplier-form-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Add a supplier</h3>
-            <p className="section-caption">If a value is not valid, the error appears next to the form.</p>
+            <h3 className="panel-title">{t("Add a supplier")}</h3>
+            <p className="section-caption">{t("If a value is not valid, the error appears next to the form.")}</p>
           </div>
         </div>
 
         <form className="supplier-form-grid" onSubmit={(event) => void submitSupplier(event)}>
           <label className="field-block">
-            <span>Name</span>
+            <span>{t("Name")}</span>
             <input
               type="text"
               value={formState.name}
@@ -465,19 +468,19 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block">
-            <span>Country</span>
+            <span>{t("Country")}</span>
             <select
               value={formState.country}
               onChange={(event) => onCountryChange(event.target.value)}
             >
               {countryOptions.map((country) => (
-                <option key={country} value={country}>{country}</option>
+                <option key={country} value={country}>{t(country)}</option>
               ))}
             </select>
           </label>
 
           <label className="field-block">
-            <span>Rate</span>
+            <span>{t("Rate")}</span>
             <input
               type="number"
               min="0.01"
@@ -489,23 +492,23 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block">
-            <span>Currency</span>
+            <span>{t("Currency")}</span>
             <input type="text" value={formState.currency} readOnly />
           </label>
 
           <label className="field-block">
-            <span>Initial status</span>
+            <span>{t("Initial status")}</span>
             <select
               value={formState.status}
               onChange={(event) => setFormState((current) => ({ ...current, status: event.target.value as SupplierStatus }))}
             >
-              <option value="active">Active</option>
-              <option value="suspended">Suspended</option>
+              <option value="active">{t("Active")}</option>
+              <option value="suspended">{t("Suspended")}</option>
             </select>
           </label>
 
           <label className="field-block">
-            <span>Service area</span>
+            <span>{t("Service area")}</span>
             <input
               type="text"
               value={formState.service_zone}
@@ -514,7 +517,7 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block">
-            <span>Contact email</span>
+            <span>{t("Contact email")}</span>
             <input
               type="email"
               value={formState.contact_email}
@@ -523,7 +526,7 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block field-block-wide">
-            <span>Notes</span>
+            <span>{t("Notes")}</span>
             <textarea
               rows={4}
               value={formState.notes}
@@ -532,7 +535,7 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <fieldset className="field-block field-block-wide category-picker">
-            <legend>Categories</legend>
+            <legend>{t("Categories")}</legend>
             <div className="category-picker-grid">
               {categoryOptions.map((category) => {
                 const checked = formState.categories.includes(category);
@@ -543,7 +546,7 @@ export function SuppliersDirectoryPanel() {
                       checked={checked}
                       onChange={() => onCategoryToggle(category)}
                     />
-                    <span>{categoryLabels[category] ?? category}</span>
+                    <span>{t(categoryLabels[category] ?? category)}</span>
                   </label>
                 );
               })}
@@ -552,7 +555,7 @@ export function SuppliersDirectoryPanel() {
 
           <div className="supplier-form-actions field-block-wide">
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Add supplier"}
+              {isSubmitting ? t("Saving...") : t("Add supplier")}
             </button>
           </div>
         </form>

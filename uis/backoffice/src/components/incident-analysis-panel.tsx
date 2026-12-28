@@ -2,6 +2,7 @@
 
 import { ChangeEvent, DragEvent, useMemo, useState } from "react";
 
+import { useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 
 type AnalysisSummary = {
@@ -25,6 +26,7 @@ function formatEntries(record: Record<string, number>) {
 }
 
 export function IncidentAnalysisPanel() {
+  const t = useT();
   const { authFetch } = useAuth();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -144,10 +146,10 @@ export function IncidentAnalysisPanel() {
   return (
     <div className="analysis-grid">
       <section className="card analysis-intro-card">
-        <div className="eyebrow">Incident analysis</div>
-        <h2 className="panel-title">Upload a CSV and check quality and operations in one step</h2>
+        <div className="eyebrow">{t("Incident analysis")}</div>
+        <h2 className="panel-title">{t("Upload a CSV and check quality and operations in one step")}</h2>
         <p className="analysis-copy">
-          Drop the helpdesk export or pick a CSV. You get an operational summary, the invalid records and the satisfaction score for closed cases.
+          {t("Drop the helpdesk export or pick a CSV. You get an operational summary, the invalid records and the satisfaction score for closed cases.")}
         </p>
 
         <label
@@ -160,18 +162,18 @@ export function IncidentAnalysisPanel() {
           onDrop={onDrop}
         >
           <input type="file" accept=".csv,text/csv" onChange={onFileChange} className="sr-only" />
-          <span className="upload-kicker">CSV file</span>
-          <strong>{selectedFile ? selectedFile.name : "Drop your CSV here"}</strong>
+          <span className="upload-kicker">{t("CSV file")}</span>
+          <strong>{selectedFile ? selectedFile.name : t("Drop your CSV here")}</strong>
           <span>
             {selectedFile
-              ? `${Math.max(1, Math.round(selectedFile.size / 1024))} KB ready to upload`
-              : "or click to choose a file"}
+              ? t("{size} KB ready to upload", { size: Math.max(1, Math.round(selectedFile.size / 1024)) })
+              : t("or click to choose a file")}
           </span>
         </label>
 
         <div className="analysis-actions">
           <button type="button" className="primary-button" onClick={submitFile} disabled={isSubmitting}>
-            {isSubmitting ? "Analyzing..." : "Analyze incidents"}
+            {isSubmitting ? t("Analyzing...") : t("Analyze incidents")}
           </button>
           <button
             type="button"
@@ -180,24 +182,24 @@ export function IncidentAnalysisPanel() {
             disabled={!summary || isExporting}
             onClick={() => void downloadResults()}
           >
-            {isExporting ? "Downloading..." : "Download results as CSV"}
+            {isExporting ? t("Downloading...") : t("Download results as CSV")}
           </button>
         </div>
 
-        {errorMessage ? <p className="feedback-error">{errorMessage}</p> : null}
+        {errorMessage ? <p className="feedback-error">{t(errorMessage)}</p> : null}
       </section>
 
       <section className="cards analysis-metrics">
         <article className="card metric-card">
-          <h2>Processed</h2>
+          <h2>{t("Processed")}</h2>
           <div className="metric">{summary?.total_processed_incidents ?? "-"}</div>
         </article>
         <article className="card metric-card">
-          <h2>Valid</h2>
+          <h2>{t("Valid")}</h2>
           <div className="metric">{summary?.total_valid_incidents ?? "-"}</div>
         </article>
         <article className="card metric-card">
-          <h2>Invalid</h2>
+          <h2>{t("Invalid")}</h2>
           <div className="metric">{summary?.total_invalid_incidents ?? "-"}</div>
         </article>
       </section>
@@ -205,29 +207,29 @@ export function IncidentAnalysisPanel() {
       <section className="card analysis-summary-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Results summary</h3>
-            <p className="section-caption">Breakdown by category and status, plus satisfaction score.</p>
+            <h3 className="panel-title">{t("Results summary")}</h3>
+            <p className="section-caption">{t("Breakdown by category and status, plus satisfaction score.")}</p>
           </div>
           <div className="summary-pill">
-            Closed-case satisfaction: {summary?.average_satisfaction_closed_cases_with_score ?? "N/D"}
+            {t("Closed-case satisfaction:")}{" "}{summary?.average_satisfaction_closed_cases_with_score ?? t("N/A")}
           </div>
         </div>
 
         <div className="summary-columns">
           <div>
-            <h4 className="table-title">By category</h4>
+            <h4 className="table-title">{t("By category")}</h4>
             <ul className="summary-list">
               {categoryEntries.length ? categoryEntries.map(([label, value]) => (
-                <li key={label}><span>{label}</span><strong>{value}</strong></li>
-              )) : <li><span>No data</span><strong>-</strong></li>}
+                <li key={label}><span>{t(label)}</span><strong>{value}</strong></li>
+              )) : <li><span>{t("No data")}</span><strong>-</strong></li>}
             </ul>
           </div>
           <div>
-            <h4 className="table-title">By status</h4>
+            <h4 className="table-title">{t("By status")}</h4>
             <ul className="summary-list">
               {statusEntries.length ? statusEntries.map(([label, value]) => (
-                <li key={label}><span>{label}</span><strong>{value}</strong></li>
-              )) : <li><span>No data</span><strong>-</strong></li>}
+                <li key={label}><span>{t(label)}</span><strong>{value}</strong></li>
+              )) : <li><span>{t("No data")}</span><strong>-</strong></li>}
             </ul>
           </div>
         </div>
@@ -236,18 +238,18 @@ export function IncidentAnalysisPanel() {
       <section className="card analysis-invalid-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Invalid records</h3>
-            <p className="section-caption">How many records were rejected, by reason.</p>
+            <h3 className="panel-title">{t("Invalid records")}</h3>
+            <p className="section-caption">{t("How many records were rejected, by reason.")}</p>
           </div>
           <div className={summary?.total_invalid_incidents ? "badge-warn" : "badge-ok"}>
-            {summary ? `${summary.total_invalid_incidents} invalid` : "Waiting for analysis"}
+            {summary ? t("{count} invalid", { count: summary.total_invalid_incidents }) : t("Waiting for analysis")}
           </div>
         </div>
 
         <ul className="summary-list summary-list-compact">
           {invalidEntries.length ? invalidEntries.map(([label, value]) => (
-            <li key={label}><span>{label}</span><strong>{value}</strong></li>
-          )) : <li><span>No invalid records found</span><strong>0</strong></li>}
+            <li key={label}><span>{t(label)}</span><strong>{value}</strong></li>
+          )) : <li><span>{t("No invalid records found")}</span><strong>0</strong></li>}
         </ul>
       </section>
     </div>

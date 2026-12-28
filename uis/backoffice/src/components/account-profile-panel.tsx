@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 
+import { useT } from "@/i18n/language";
 import { extractErrorMessage } from "@/lib/api-errors";
 import { useAuth } from "@/lib/auth-context";
 
@@ -13,6 +14,7 @@ type ProfileFormState = {
 };
 
 export function AccountProfilePanel() {
+  const t = useT();
   const { user, authFetch, refreshUser } = useAuth();
   // AuthGuard only renders this panel once `status === "authenticated"`, so `user` is already populated here.
   const [formState, setFormState] = useState<ProfileFormState>(() => ({
@@ -59,32 +61,32 @@ export function AccountProfilePanel() {
   return (
     <div className="analysis-grid">
       <section className="card">
-        <div className="eyebrow">Account</div>
-        <h2 className="panel-title">Session details</h2>
+        <div className="eyebrow">{t("Account")}</div>
+        <h2 className="panel-title">{t("Session details")}</h2>
         <p className="section-caption">
-          Email: <strong>{user?.email}</strong> · Role: <strong>{user?.role}</strong>
+          {t("Email:")}{" "}<strong>{user?.email}</strong>{" "}{t("· Role:")}{" "}<strong>{user?.role}</strong>
         </p>
         <p className="section-caption">
-          <Link href="/account/change-password">Change password</Link>
+          <Link href="/account/change-password">{t("Change password")}</Link>
         </p>
       </section>
 
       <section className="card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Edit profile</h3>
+            <h3 className="panel-title">{t("Edit profile")}</h3>
             <p className="section-caption">
-              Update your name and contact details.
+              {t("Update your name and contact details.")}
             </p>
           </div>
         </div>
 
-        {errorMessage ? <p className="feedback-error">{errorMessage}</p> : null}
-        {successMessage ? <p className="feedback-success">{successMessage}</p> : null}
+        {errorMessage ? <p className="feedback-error">{t(errorMessage)}</p> : null}
+        {successMessage ? <p className="feedback-success">{t(successMessage)}</p> : null}
 
         <form className="supplier-form-grid" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>Name</span>
+            <span>{t("Name")}</span>
             <input
               type="text"
               value={formState.name}
@@ -93,7 +95,7 @@ export function AccountProfilePanel() {
           </label>
 
           <label className="field-block">
-            <span>Phone</span>
+            <span>{t("Phone")}</span>
             <input
               type="text"
               value={formState.phone}
@@ -102,7 +104,7 @@ export function AccountProfilePanel() {
           </label>
 
           <label className="field-block field-block-wide">
-            <span>Address</span>
+            <span>{t("Address")}</span>
             <input
               type="text"
               value={formState.address}
@@ -112,7 +114,7 @@ export function AccountProfilePanel() {
 
           <div className="supplier-form-actions field-block-wide">
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save changes"}
+              {isSubmitting ? t("Saving...") : t("Save changes")}
             </button>
           </div>
         </form>

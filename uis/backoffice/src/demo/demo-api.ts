@@ -4,6 +4,7 @@
 // incidents-api, knowledge-api y telemetria; el resto pasa intacto. Los datos
 // viven en memoria: recargar la pagina los reinicia. No hay servidor, claves
 // ni llamadas a modelos de IA.
+import { getLanguage } from "@/i18n/language";
 import { API_BASE_URL } from "@/lib/auth";
 import type { InventoryMovement } from "@/lib/inventory";
 import { KNOWLEDGE_API_URL } from "@/lib/knowledge";
@@ -20,6 +21,7 @@ import {
   demoAnswer,
   demoDraft,
 } from "./demo-data";
+import { toSpanish } from "./demo-es";
 
 const SERVICE_BY_DEPARTMENT: Record<string, string> = {
   warehouse: "warehousing",
@@ -104,7 +106,7 @@ type ChatMessage = {
 let state: ReturnType<typeof createState>;
 
 const json = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
+  new Response(JSON.stringify(getLanguage() === "es" ? toSpanish(data) : data), { status, headers: { "Content-Type": "application/json" } });
 const fail = (status: number, detail: string) => json({ detail }, status);
 const nextId = (rows: { id: number }[]) => rows.reduce((max, row) => Math.max(max, row.id), 0) + 1;
 
@@ -526,7 +528,7 @@ class DemoChatSocket {
     this.messages.push(question);
     this.emit("user_message", { message_id: question.message_id, text });
 
-    const tokens = demoAnswer(text).match(/\S+\s*/g) ?? [];
+    const tokens = demoAnswer(text, getLanguage()).match(/\S+\s*/g) ?? [];
     const answer: ChatMessage = {
       message_id: crypto.randomUUID(),
       role: "assistant",

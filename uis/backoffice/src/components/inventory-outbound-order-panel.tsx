@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+import { useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 import {
   createInventoryApi,
@@ -43,6 +44,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 export function InventoryOutboundOrderPanel() {
+  const t = useT();
   const { authFetch } = useAuth();
   const searchParams = useSearchParams();
   const inventoryApi = useMemo(() => createInventoryApi(authFetch), [authFetch]);
@@ -64,7 +66,10 @@ export function InventoryOutboundOrderPanel() {
   const requestedQuantity = Number(formState.quantity || 0);
   const stockWarning =
     selectedProduct && requestedQuantity > 0 && requestedQuantity > selectedProduct.current_stock
-      ? `The requested quantity (${requestedQuantity}) exceeds current stock (${selectedProduct.current_stock}).`
+      ? t("The requested quantity ({requested}) exceeds current stock ({stock}).", {
+          requested: requestedQuantity,
+          stock: selectedProduct.current_stock,
+        })
       : null;
 
   async function loadProducts() {
@@ -140,7 +145,7 @@ export function InventoryOutboundOrderPanel() {
         quantity: "",
         tracking_number: "",
       }));
-      setSubmitSuccess(`Outbound order logged for ${selectedProduct.name}.`);
+      setSubmitSuccess(t("Outbound order logged for {name}.", { name: selectedProduct.name }));
 
       try {
         const refreshedProduct = await inventoryApi.getProduct(selectedProduct.id);
@@ -175,43 +180,43 @@ export function InventoryOutboundOrderPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Outbound order</div>
-          <h2 className="panel-title">Log a dispatch or loss</h2>
-          <p className="analysis-copy">Select the product and log a dispatch or a stock loss.</p>
+          <div className="eyebrow">{t("Outbound order")}</div>
+          <h2 className="panel-title">{t("Log a dispatch or loss")}</h2>
+          <p className="analysis-copy">{t("Select the product and log a dispatch or a stock loss.")}</p>
         </div>
       </section>
 
       <section className="card supplier-form-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Order details</h3>
-            <p className="section-caption">A tracking number is required for dispatches.</p>
+            <h3 className="panel-title">{t("Order details")}</h3>
+            <p className="section-caption">{t("A tracking number is required for dispatches.")}</p>
           </div>
         </div>
 
-        {isLoadingProducts ? <p className="empty-state-inline">Loading products...</p> : null}
+        {isLoadingProducts ? <p className="empty-state-inline">{t("Loading products...")}</p> : null}
         {loadError ? (
           <p className="feedback-error">
-            {loadError}{" "}
+            {t(loadError)}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void loadProducts()}>
-              Retry
+              {t("Retry")}
             </button>
           </p>
         ) : null}
 
-        {submitError ? <p className="feedback-error">{submitError}</p> : null}
-        {submitSuccess ? <p className="feedback-success">{submitSuccess}</p> : null}
+        {submitError ? <p className="feedback-error">{t(submitError)}</p> : null}
+        {submitSuccess ? <p className="feedback-success">{t(submitSuccess)}</p> : null}
 
         <form className="supplier-form-grid" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>Product</span>
+            <span>{t("Product")}</span>
             <select
               value={formState.sku_id}
               onChange={(event) => setFormState((current) => ({ ...current, sku_id: event.target.value }))}
               required
               disabled={isLoadingProducts || !products.length}
             >
-              {!products.length ? <option value="">No products available</option> : null}
+              {!products.length ? <option value="">{t("No products available")}</option> : null}
               {products.map((product) => (
                 <option key={product.id} value={product.id}>
                   {product.name} ({product.sku})
@@ -221,17 +226,17 @@ export function InventoryOutboundOrderPanel() {
           </label>
 
           <label className="field-block">
-            <span>Warehouse</span>
+            <span>{t("Warehouse")}</span>
             <input type="text" value={selectedProduct?.warehouse || "-"} readOnly />
           </label>
 
           <label className="field-block">
-            <span>Current stock</span>
+            <span>{t("Current stock")}</span>
             <input type="text" value={selectedProduct ? String(selectedProduct.current_stock) : "-"} readOnly />
           </label>
 
           <label className="field-block">
-            <span>Quantity</span>
+            <span>{t("Quantity")}</span>
             <input
               type="number"
               min="1"
@@ -240,36 +245,36 @@ export function InventoryOutboundOrderPanel() {
               onChange={(event) => setFormState((current) => ({ ...current, quantity: event.target.value }))}
               required
             />
-            {stockWarning ? <span className="field-warning">{stockWarning}</span> : null}
-            {quantityInlineError ? <span className="field-error">{quantityInlineError}</span> : null}
+            {stockWarning ? <span className="field-warning">{t(stockWarning)}</span> : null}
+            {quantityInlineError ? <span className="field-error">{t(quantityInlineError)}</span> : null}
           </label>
 
           <label className="field-block">
-            <span>Outbound type</span>
+            <span>{t("Outbound type")}</span>
             <select
               value={formState.exit_type}
               onChange={(event) => setFormState((current) => ({ ...current, exit_type: event.target.value as StockExitType }))}
             >
-              <option value="dispatch">Dispatch</option>
-              <option value="loss">Loss</option>
+              <option value="dispatch">{t("Dispatch")}</option>
+              <option value="loss">{t("Loss")}</option>
             </select>
           </label>
 
           <label className="field-block field-block-wide">
-            <span>Tracking number</span>
+            <span>{t("Tracking number")}</span>
             <input
               type="text"
               value={formState.tracking_number}
               onChange={(event) => setFormState((current) => ({ ...current, tracking_number: event.target.value }))}
               required={formState.exit_type === "dispatch"}
-              placeholder={formState.exit_type === "dispatch" ? "Required for dispatches" : "Not used for losses"}
+              placeholder={formState.exit_type === "dispatch" ? t("Required for dispatches") : t("Not used for losses")}
               disabled={formState.exit_type === "loss"}
             />
           </label>
 
           <div className="field-block-wide supplier-form-actions">
             <button type="submit" className="primary-button" disabled={isSubmitting || isLoadingProducts || !products.length}>
-              {isSubmitting ? "Sending..." : "Log outbound order"}
+              {isSubmitting ? t("Sending...") : t("Log outbound order")}
             </button>
           </div>
         </form>

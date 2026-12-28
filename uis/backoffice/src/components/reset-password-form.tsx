@@ -4,12 +4,15 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { AuthCardHeader } from "@/components/language-switch";
+import { useT } from "@/i18n/language";
 import { extractErrorMessage } from "@/lib/api-errors";
 import { API_BASE_URL } from "@/lib/auth";
 import { useApiSubmit } from "@/lib/use-api-submit";
 import { timedFetch } from "@/services/telemetry";
 
 export function ResetPasswordForm() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -63,11 +66,11 @@ export function ResetPasswordForm() {
     return (
       <div className="auth-page">
         <section className="card auth-card">
-          <div className="eyebrow">TrackFlow Backoffice</div>
-          <h1 className="panel-title">Invalid link</h1>
-          <p className="feedback-error">The reset link is invalid or incomplete.</p>
+          <AuthCardHeader />
+          <h1 className="panel-title">{t("Invalid link")}</h1>
+          <p className="feedback-error">{t("The reset link is invalid or incomplete.")}</p>
           <p className="auth-links">
-            <Link href="/forgot-password">Request a new link</Link>
+            <Link href="/forgot-password">{t("Request a new link")}</Link>
           </p>
         </section>
       </div>
@@ -77,13 +80,13 @@ export function ResetPasswordForm() {
   return (
     <div className="auth-page">
       <section className="card auth-card">
-        <div className="eyebrow">TrackFlow Backoffice</div>
-        <h1 className="panel-title">Reset password</h1>
-        <p className="section-caption">Enter your new password to continue.</p>
+        <AuthCardHeader />
+        <h1 className="panel-title">{t("Reset password")}</h1>
+        <p className="section-caption">{t("Enter your new password to continue.")}</p>
 
         <form className="auth-form" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>New password</span>
+            <span>{t("New password")}</span>
             <input
               type="password"
               value={newPassword}
@@ -95,7 +98,7 @@ export function ResetPasswordForm() {
           </label>
 
           <label className="field-block">
-            <span>Confirm password</span>
+            <span>{t("Confirm password")}</span>
             <input
               type="password"
               value={confirmPassword}
@@ -108,12 +111,12 @@ export function ResetPasswordForm() {
 
           {errorMessage ? (
             <p className="feedback-error">
-              {errorMessage} <Link href="/forgot-password">Request a new link</Link>
+              {t(errorMessage)} <Link href="/forgot-password">{t("Request a new link")}</Link>
             </p>
           ) : null}
 
           <button type="submit" className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? "Updating..." : "Reset password"}
+            {isSubmitting ? t("Updating...") : t("Reset password")}
           </button>
         </form>
       </section>

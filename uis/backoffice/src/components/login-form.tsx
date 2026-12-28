@@ -4,11 +4,14 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { AuthCardHeader } from "@/components/language-switch";
+import { useT } from "@/i18n/language";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "@/demo/demo-data";
 import { DEMO_MODE } from "@/demo/demo-mode";
 import { useAuth } from "@/lib/auth-context";
 
 export function LoginForm() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
@@ -40,12 +43,12 @@ export function LoginForm() {
   return (
     <div className="auth-page">
       <section className="card auth-card">
-        <div className="eyebrow">TrackFlow Backoffice</div>
-        <h1 className="panel-title">Sign in</h1>
-        <p className="section-caption">Use your work email to access inventory, incidents and suppliers.</p>
+        <AuthCardHeader />
+        <h1 className="panel-title">{t("Sign in")}</h1>
+        <p className="section-caption">{t("Use your work email to access inventory, incidents and suppliers.")}</p>
 
         {resetSuccess ? (
-          <p className="feedback-success">Your password was updated. You can now sign in.</p>
+          <p className="feedback-success">{t("Your password was updated. You can now sign in.")}</p>
         ) : null}
 
         {DEMO_MODE ? (
@@ -55,13 +58,13 @@ export function LoginForm() {
             disabled={isSubmitting}
             onClick={() => void signIn(DEMO_EMAIL, DEMO_PASSWORD)}
           >
-            Continue as guest
+            {t("Continue as guest")}
           </button>
         ) : null}
 
         <form className="auth-form" onSubmit={onSubmit}>
           <label className="field-block">
-            <span>Email</span>
+            <span>{t("Email")}</span>
             <input
               type="email"
               value={email}
@@ -72,7 +75,7 @@ export function LoginForm() {
           </label>
 
           <label className="field-block">
-            <span>Password</span>
+            <span>{t("Password")}</span>
             <input
               type="password"
               value={password}
@@ -84,18 +87,18 @@ export function LoginForm() {
           </label>
 
           <p className="auth-links">
-            <Link href="/forgot-password">Forgot your password?</Link>
+            <Link href="/forgot-password">{t("Forgot your password?")}</Link>
           </p>
 
-          {errorMessage ? <p className="feedback-error">{errorMessage}</p> : null}
+          {errorMessage ? <p className="feedback-error">{t(errorMessage)}</p> : null}
 
           <button type="submit" className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? "Signing in..." : "Sign in"}
+            {isSubmitting ? t("Signing in...") : t("Sign in")}
           </button>
         </form>
 
         <p className="auth-links">
-          No account yet? <Link href="/register">Sign up</Link>
+          {t("No account yet?")}{" "}<Link href="/register">{t("Sign up")}</Link>
         </p>
       </section>
     </div>

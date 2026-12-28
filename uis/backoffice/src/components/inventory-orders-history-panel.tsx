@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { useLocale, useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 import { createInventoryApi, InventoryApiError, InventoryMovement } from "@/lib/inventory";
 
@@ -20,8 +21,8 @@ function getListErrorMessage(error: unknown): string {
   return "Could not reach the inventory API.";
 }
 
-function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+function formatDateTime(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
 function getMovementBadgeClass(movementType: string): string {
@@ -38,6 +39,8 @@ function getMovementLabel(movementType: string): string {
 const PAGE_SIZE = 100;
 
 export function InventoryOrdersHistoryPanel() {
+  const t = useT();
+  const locale = useLocale();
   const { authFetch } = useAuth();
   const inventoryApi = useMemo(() => createInventoryApi(authFetch), [authFetch]);
 
@@ -83,26 +86,26 @@ export function InventoryOrdersHistoryPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Order history</div>
-          <h2 className="panel-title">Inbound and outbound log</h2>
-          <p className="analysis-copy">Every stock movement, newest first.</p>
+          <div className="eyebrow">{t("Order history")}</div>
+          <h2 className="panel-title">{t("Inbound and outbound log")}</h2>
+          <p className="analysis-copy">{t("Every stock movement, newest first.")}</p>
         </div>
       </section>
 
       <section className="card suppliers-table-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Stock movements</h3>
-            <p className="section-caption">Product, quantity, type, date and operator.</p>
+            <h3 className="panel-title">{t("Stock movements")}</h3>
+            <p className="section-caption">{t("Product, quantity, type, date and operator.")}</p>
           </div>
-          <div className="summary-pill">{isLoading ? "Loading..." : `${orders.length} orders`}</div>
+          <div className="summary-pill">{isLoading ? t("Loading...") : t("{count} movements", { count: orders.length })}</div>
         </div>
 
         {listError ? (
           <p className="feedback-error">
-            {listError}{" "}
+            {t(listError)}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshOrders()}>
-              Retry
+              {t("Retry")}
             </button>
           </p>
         ) : null}
@@ -111,11 +114,11 @@ export function InventoryOrdersHistoryPanel() {
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Type</th>
-                <th>Created</th>
-                <th>Operator</th>
+                <th>{t("Product")}</th>
+                <th>{t("Quantity")}</th>
+                <th>{t("Type")}</th>
+                <th>{t("Created")}</th>
+                <th>{t("Operator")}</th>
               </tr>
             </thead>
             <tbody>
@@ -129,9 +132,9 @@ export function InventoryOrdersHistoryPanel() {
                   </td>
                   <td>{order.quantity}</td>
                   <td>
-                    <span className={getMovementBadgeClass(order.movement_type)}>{getMovementLabel(order.movement_type)}</span>
+                    <span className={getMovementBadgeClass(order.movement_type)}>{t(getMovementLabel(order.movement_type))}</span>
                   </td>
-                  <td>{formatDateTime(order.created_at)}</td>
+                  <td>{formatDateTime(order.created_at, locale)}</td>
                   <td title={order.user_uuid}>{`OP-${order.user_uuid.slice(0, 6).toUpperCase()}`}</td>
                 </tr>
               ))}
@@ -142,20 +145,23 @@ export function InventoryOrdersHistoryPanel() {
         {sortedOrders.length > visibleCount ? (
           <div className="analysis-actions">
             <span className="section-caption">
-              Showing {visibleCount.toLocaleString("en-US")} of {sortedOrders.length.toLocaleString("en-US")} movements
+              {t("Showing {visible} of {total} movements", {
+                visible: visibleCount.toLocaleString(locale),
+                total: sortedOrders.length.toLocaleString(locale),
+              })}
             </span>
             <button
               type="button"
               className="secondary-button compact-button"
               onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
             >
-              Show {PAGE_SIZE} more
+              {t("Show {count} more", { count: PAGE_SIZE })}
             </button>
           </div>
         ) : null}
 
         {!isLoading && !listError && orders.length === 0 ? (
-          <p className="empty-state-inline">No orders to show.</p>
+          <p className="empty-state-inline">{t("No orders to show.")}</p>
         ) : null}
       </section>
     </div>

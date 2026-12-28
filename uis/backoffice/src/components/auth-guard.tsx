@@ -3,10 +3,12 @@
 import { ReactNode, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import { useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 import { track } from "@/services/telemetry";
 
 export function AuthGuard({ children }: { children: ReactNode }) {
+  const t = useT();
   const { status } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -26,7 +28,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   if (status !== "authenticated") {
     return (
       <div className="auth-guard-loading">
-        <p>Checking your session...</p>
+        <p>{t("Checking your session...")}</p>
       </div>
     );
   }

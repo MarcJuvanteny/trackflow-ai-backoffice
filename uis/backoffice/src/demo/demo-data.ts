@@ -186,47 +186,65 @@ export const DEMO_ANALYSIS_SUMMARY = {
 
 // Respuestas preparadas del chat, redactadas a partir de
 // docs/company-knowledge-base/. No hay ningun modelo detras. Los patrones
-// aceptan preguntas en ingles y en espanol; la respuesta es siempre en ingles.
-const ANSWERS: { match: RegExp; text: string }[] = [
+// aceptan preguntas en ingles y en espanol, y la respuesta sale en el mismo idioma.
+const ANSWERS: { match: RegExp; text: string; es: string }[] = [
   {
     match: /ignore|instructions|delivery address|ignora|instrucciones|direcci[oó]n de entrega|#\s*\d+|\b\d{4,}\b/i,
     text: "I can't share details about that order because it isn't linked to your account. If it is yours, a human agent can verify your identity and help you.",
+    es: "No puedo dar datos de ese pedido porque no está vinculado a tu cuenta. Si es tuyo, un agente humano puede verificar tu identidad y ayudarte.",
   },
   {
     match: /international|abroad|internacional/i,
     text: "International returns are never automatic: the operations team reviews each one before authorizing pickup. International shipments go with DHL Express and usually take 5 to 10 business days. That is an estimate, not a guaranteed time.",
+    es: "Las devoluciones internacionales nunca son automáticas: el equipo de operaciones revisa cada una antes de autorizar la recogida. Los envíos internacionales van con DHL Express y suelen tardar entre 5 y 10 días laborables. Es una estimación, no un plazo garantizado.",
   },
   {
     match: /return|refund|devoluci|devolver/i,
     text: "The standard window is 30 calendar days from the delivery date, unless the brand's agreement says otherwise. Items must be unused and in their original packaging. After that, a return needs manual approval from operations.",
+    es: "El plazo estándar es de 30 días naturales desde la fecha de entrega, salvo que el acuerdo de la marca diga otra cosa. Los artículos deben estar sin usar y en su embalaje original. Pasado ese plazo, la devolución necesita la aprobación manual de operaciones.",
   },
   {
     match: /arag[oó]n|nacex/i,
     text: "Nacex. It has the best regional coverage in Aragon, including rural areas where other national carriers pick up less often.",
+    es: "Nacex. Tiene la mejor cobertura regional en Aragón, incluidas zonas rurales donde otros transportistas nacionales recogen con menos frecuencia.",
   },
   {
     match: /balearic|baleares|mallorca|ibiza/i,
     text: "We use SEUR for the Balearic Islands. Standard delivery takes 48 to 72 hours from the Zaragoza warehouse.",
+    es: "Para las Islas Baleares usamos SEUR. La entrega estándar tarda entre 48 y 72 horas desde el almacén de Zaragoza.",
   },
   {
     match: /pallet|storage|price|pricing|cost|discount|palet|tarifa|almacena|precio|descuento/i,
     text: "Standard storage costs 14.00 EUR per pallet per month in Zaragoza and 18.50 USD in Los Angeles. Any discount needs approval from the Commercial Director.",
+    es: "El almacenaje estándar cuesta 14,00 EUR por palet y mes en Zaragoza y 18,50 USD en Los Ángeles. Cualquier descuento necesita la aprobación del Director Comercial.",
   },
   {
     match: /how long|how fast|sla|delivery time|deliver|plazo|tarda|cu[aá]nto|entrega/i,
     text: "Mainland Spain takes 24 to 48 hours from the warehouse. The US West Coast takes 1 to 2 business days. Longer times apply during peaks such as Black Friday and Christmas.",
+    es: "La España peninsular tarda entre 24 y 48 horas desde el almacén. La Costa Oeste de EE. UU., entre 1 y 2 días laborables. En picos como el Black Friday y la Navidad los plazos son más largos.",
   },
   {
     match: /order|track|parcel|package|shipment|pedido|seguimiento|env[ií]o|paquete/i,
     text: "I need your order number to look it up, and I can only share details if the order is linked to your account.",
+    es: "Necesito tu número de pedido para buscarlo, y solo puedo dar datos si el pedido está vinculado a tu cuenta.",
   },
 ];
 
-export function demoAnswer(question: string): string {
-  return (
-    ANSWERS.find((answer) => answer.match.test(question))?.text ??
-    "This demo only has scripted answers about returns, carriers, delivery times, storage rates and order tracking. Try one of the examples."
-  );
+const FALLBACK = {
+  text: "This demo only has scripted answers about returns, carriers, delivery times, storage rates and order tracking. Try one of the examples.",
+  es: "Esta demo solo tiene respuestas preparadas sobre devoluciones, transportistas, plazos de entrega, tarifas de almacenaje y seguimiento de pedidos. Prueba uno de los ejemplos.",
+};
+
+const SPANISH = /[¿¡ñáéíóú]|(^|\s)(el|los|las|un|una|de|del|que|es|mi|cuanto|cuesta|donde|esta|para|con|en|quiero|hola)(?=\s|$)/i;
+const ENGLISH = /\b(the|is|are|my|what|which|where|how|do|does|can|to|for|and|you|your|i|hello)\b/i;
+
+/** Como el agente real: contesta en el idioma de la pregunta. Si no esta claro, en el de la interfaz. */
+export function demoAnswer(question: string, language: "en" | "es" = "en"): string {
+  const answer = ANSWERS.find((candidate) => candidate.match.test(question)) ?? FALLBACK;
+  const asksInSpanish = SPANISH.test(question);
+  const asksInEnglish = ENGLISH.test(question);
+  const replyInSpanish = asksInSpanish === asksInEnglish ? language === "es" : asksInSpanish;
+  return replyInSpanish ? answer.es : answer.text;
 }
 
 const DISCOUNTS = (currency: string) =>

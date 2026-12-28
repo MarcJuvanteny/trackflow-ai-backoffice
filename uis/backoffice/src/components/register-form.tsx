@@ -4,6 +4,8 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { AuthCardHeader } from "@/components/language-switch";
+import { useT } from "@/i18n/language";
 import { extractErrorMessage, extractFieldErrors, FieldErrors } from "@/lib/api-errors";
 import { API_BASE_URL } from "@/lib/auth";
 import { useAuth } from "@/lib/auth-context";
@@ -28,6 +30,7 @@ const initialFormState: RegisterFormState = {
 };
 
 export function RegisterForm() {
+  const t = useT();
   const router = useRouter();
   const { login } = useAuth();
   const [formState, setFormState] = useState<RegisterFormState>(initialFormState);
@@ -99,13 +102,13 @@ export function RegisterForm() {
   return (
     <div className="auth-page">
       <section className="card auth-card auth-card-wide">
-        <div className="eyebrow">TrackFlow Backoffice</div>
-        <h1 className="panel-title">Create account</h1>
-        <p className="section-caption">Sign up to work with incidents and the supplier directory.</p>
+        <AuthCardHeader />
+        <h1 className="panel-title">{t("Create account")}</h1>
+        <p className="section-caption">{t("Sign up to work with incidents and the supplier directory.")}</p>
 
         <form className="auth-form auth-form-grid" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>Email</span>
+            <span>{t("Email")}</span>
             <input
               type="email"
               value={formState.email}
@@ -113,22 +116,22 @@ export function RegisterForm() {
               autoComplete="email"
               required
             />
-            {fieldErrors.email ? <span className="field-error">{fieldErrors.email}</span> : null}
+            {fieldErrors.email ? <span className="field-error">{t(fieldErrors.email)}</span> : null}
           </label>
 
           <label className="field-block">
-            <span>Name</span>
+            <span>{t("Name")}</span>
             <input
               type="text"
               value={formState.name}
               onChange={(event) => updateField("name", event.target.value)}
               autoComplete="name"
             />
-            {fieldErrors.name ? <span className="field-error">{fieldErrors.name}</span> : null}
+            {fieldErrors.name ? <span className="field-error">{t(fieldErrors.name)}</span> : null}
           </label>
 
           <label className="field-block">
-            <span>Password</span>
+            <span>{t("Password")}</span>
             <input
               type="password"
               value={formState.password}
@@ -137,11 +140,11 @@ export function RegisterForm() {
               minLength={8}
               required
             />
-            {fieldErrors.password ? <span className="field-error">{fieldErrors.password}</span> : null}
+            {fieldErrors.password ? <span className="field-error">{t(fieldErrors.password)}</span> : null}
           </label>
 
           <label className="field-block">
-            <span>Confirm password</span>
+            <span>{t("Confirm password")}</span>
             <input
               type="password"
               value={formState.confirmPassword}
@@ -150,42 +153,42 @@ export function RegisterForm() {
               minLength={8}
               required
             />
-            {fieldErrors.confirmPassword ? <span className="field-error">{fieldErrors.confirmPassword}</span> : null}
+            {fieldErrors.confirmPassword ? <span className="field-error">{t(fieldErrors.confirmPassword)}</span> : null}
           </label>
 
           <label className="field-block">
-            <span>Phone</span>
+            <span>{t("Phone")}</span>
             <input
               type="text"
               value={formState.phone}
               onChange={(event) => updateField("phone", event.target.value)}
               autoComplete="tel"
             />
-            {fieldErrors.phone ? <span className="field-error">{fieldErrors.phone}</span> : null}
+            {fieldErrors.phone ? <span className="field-error">{t(fieldErrors.phone)}</span> : null}
           </label>
 
           <label className="field-block">
-            <span>Address</span>
+            <span>{t("Address")}</span>
             <input
               type="text"
               value={formState.address}
               onChange={(event) => updateField("address", event.target.value)}
               autoComplete="street-address"
             />
-            {fieldErrors.address ? <span className="field-error">{fieldErrors.address}</span> : null}
+            {fieldErrors.address ? <span className="field-error">{t(fieldErrors.address)}</span> : null}
           </label>
 
-          {formError ? <p className="feedback-error field-block-wide">{formError}</p> : null}
+          {formError ? <p className="feedback-error field-block-wide">{t(formError)}</p> : null}
 
           <div className="field-block-wide">
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Creating account..." : "Create account"}
+              {isSubmitting ? t("Creating account...") : t("Create account")}
             </button>
           </div>
         </form>
 
         <p className="auth-links">
-          Already have an account? <Link href="/login">Sign in</Link>
+          {t("Already have an account?")}{" "}<Link href="/login">{t("Sign in")}</Link>
         </p>
       </section>
     </div>
