@@ -25,13 +25,13 @@ function Section({ number, title, children }: { number: string; title: string; c
   );
 }
 
-/** Isotipo original, el mismo que en uis/website. */
-function Isotype() {
+/** Isotipo de uis/website. `bare`: solo el simbolo, sin fondo ni margen. */
+function Isotype({ bare = false }: { bare?: boolean }) {
   return (
-    <svg viewBox="0 0 48 48">
-      <rect width="48" height="48" fill="#d7dbe1" />
-      <path d="M5 8.25H16.4V21.7H5Z" fill="#000b2a" />
-      <path d="M34 8.25H43V21.7H30.7V39.75H17.1V25.5Z" fill="#000b2a" />
+    <svg viewBox={bare ? "5 8.25 38 31.5" : "0 0 48 48"} fill={bare ? "#000000" : "#000b2a"}>
+      {bare ? null : <rect width="48" height="48" fill="#d7dbe1" />}
+      <path d="M5 8.25H16.4V21.7H5Z" />
+      <path d="M34 8.25H43V21.7H30.7V39.75H17.1V25.5Z" />
     </svg>
   );
 }
@@ -56,7 +56,7 @@ function UiKit() {
       <header className="kit-header">
         <h1>
           <i aria-hidden="true">
-            <Isotype />
+            <Isotype bare />
           </i>
           <span>
             Track<b>Flow</b>

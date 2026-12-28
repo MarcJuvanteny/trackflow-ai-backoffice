@@ -12,7 +12,7 @@
   text-align: center;
 }
 
-/* Logo original de TrackFlow: isotipo y nombre con "Flow" en naranja. */
+/* Logo original de TrackFlow: simbolo sin fondo y nombre con "Flow" en naranja. */
 .kit-header h1 {
   display: flex;
   align-items: center;
@@ -25,24 +25,9 @@
   line-height: 1;
 }
 
-.kit-header h1 i {
-  width: 88px;
-  height: 88px;
-  border-radius: 17px;
-  overflow: hidden;
-}
-
 .kit-header h1 svg {
   display: block;
-}
-
-/* En la lamina, simbolo negro sobre blanco en vez del fondo gris de la app. */
-.kit-header h1 rect {
-  fill: #ffffff;
-}
-
-.kit-header h1 path {
-  fill: #000000;
+  height: 64px;
 }
 
 .kit-header h1 b {
