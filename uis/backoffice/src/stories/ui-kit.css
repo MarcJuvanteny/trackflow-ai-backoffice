@@ -28,6 +28,7 @@
 .kit-header h1 svg {
   display: block;
   height: 64px;
+  color: #000000;
 }
 
 .kit-header h1 b {
