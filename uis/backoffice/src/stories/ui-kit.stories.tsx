@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ReactNode } from "react";
 
+import { BrandSymbol, SidebarBrand } from "@/components/brand-logo";
+
 import "./ui-kit.css";
 
 const meta: Meta = { title: "UI Kit", parameters: { layout: "fullscreen" } };
@@ -25,30 +27,15 @@ function Section({ number, title, children }: { number: string; title: string; c
   );
 }
 
-function BrandMark() {
-  return (
-    <div className="brand">
-      <span className="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48">
-          <rect width="48" height="48" fill="#d7dbe1" />
-          <path d="M5 8.25H16.4V21.7H5Z" fill="#000b2a" />
-          <path d="M34 8.25H43V21.7H30.7V39.75H17.1V25.5Z" fill="#000b2a" />
-        </svg>
-      </span>
-      <span>
-        Track<span className="brand-flow">Flow</span>
-        <span className="brand-product">Backoffice</span>
-      </span>
-    </div>
-  );
-}
-
 function UiKit() {
   return (
     <div className="kit">
       <header className="kit-header">
         <h1>
-          TRACK <span>/</span> FLOW
+          <BrandSymbol />
+          <span>
+            Track<b>Flow</b>
+          </span>
         </h1>
         <p>BACKOFFICE UI KIT</p>
       </header>
@@ -128,7 +115,7 @@ function UiKit() {
 
         <Section number="07" title="Navigation">
           <div className="kit-nav">
-            <BrandMark />
+            <SidebarBrand />
             <span className="sidebar-item active">Inventory</span>
             <span className="sidebar-item">Knowledge base</span>
             <span className="sidebar-item">RFP intake</span>

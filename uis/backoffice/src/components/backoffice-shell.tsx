@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { SidebarBrand } from "@/components/brand-logo";
 import { LanguageSwitch } from "@/components/language-switch";
 import { DEMO_MODE } from "@/demo/demo-mode";
 import { useLanguage, useT } from "@/i18n/language";
@@ -40,20 +41,7 @@ export function BackofficeShell({ activeKey, title, subtitle, children }: Backof
   return (
     <div className="backoffice-shell">
       <aside className="sidebar" aria-label={t("Backoffice navigation")}>
-        <div className="brand">
-          {/* Mismo isotipo que el logo de uis/website. */}
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0" y="0" width="48" height="48" fill="#d7dbe1" />
-              <path d="M5 8.25H16.4V21.7H5Z" fill="#000b2a" />
-              <path d="M34 8.25H43V21.7H30.7V39.75H17.1V25.5Z" fill="#000b2a" />
-            </svg>
-          </span>
-          <span>
-            Track<span className="brand-flow">Flow</span>
-            <span className="brand-product">Backoffice</span>
-          </span>
-        </div>
+        <SidebarBrand />
         <nav>
           {navItems.map((item) => {
             const isActive = item.key === activeKey;
