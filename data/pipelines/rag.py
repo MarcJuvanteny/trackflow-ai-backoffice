@@ -134,7 +134,12 @@ contexto no alcanza para responder con confianza, decilo explícitamente ("no te
 información en la base de conocimiento" o similar) en vez de inventar un porcentaje, una \
 tarifa, un plazo o cualquier otro dato. Si la pregunta es sobre una excepción o un descuento \
 que el contexto marca como sujeto a aprobación, decilo así — nunca lo presentes como una \
-condición estándar."""
+condición estándar.
+
+IDIOMA: respondé SIEMPRE en el idioma en que está escrita <pregunta_del_cliente>, aunque el \
+contexto recuperado y estas instrucciones estén en español. Si la pregunta está en inglés, toda la \
+respuesta va en inglés: saludo, explicación y despedida, traduciendo los datos del contexto sin \
+cambiar cifras, plazos ni nombres propios. Nunca mezcles idiomas en una misma respuesta."""
 
 
 def _qdrant_client() -> QdrantClient:

@@ -226,6 +226,7 @@ import pipeline_path  # noqa: F401  (efecto secundario: agrega data/pipelines/ a
 from rag import astream_answer, generate_answer, retrieve
 from agent_decision_log import write_decisions
 from input_sanitization import normalize_text
+from language import localize
 from intent_extraction import extract_incident_query, extract_inventory_query
 from mcp_client import call_mcp_tool
 from memory_decision import MemoryDecision, classify_memory_decision
@@ -233,6 +234,8 @@ from memory_proposal import MemoryProposal, evaluate_for_memory_proposal, extrac
 from guardrail_audit import record_guardrail_event
 from guardrails import (
     AGENT_SYSTEM_PROMPT,
+    OUTPUT_VALIDATION_FALLBACK_MESSAGE,
+    OUTPUT_VALIDATION_FALLBACK_MESSAGE_EN,
     GuardrailResult,
     check_casual_question,
     check_country_policy_mixing,
@@ -261,11 +264,12 @@ TRACE_DIR = ROOT_DIR / "data" / "eval" / "agent-traces"
 _DEFAULT_CHECKPOINTER = MemorySaver()
 
 NO_CONTEXT_ANSWER = "No tengo información sobre eso en la base de conocimiento de TrackFlow."
+NO_CONTEXT_ANSWER_EN = "I don't have information about that in TrackFlow's knowledge base."
 EMPTY_QUESTION_ERROR = "La pregunta no puede estar vacía."
 
 _INCIDENT_KEYWORDS = ("ticket", "tickets", "incidencia", "incidencias", "incident")
-_INVENTORY_KEYWORDS = ("stock", "inventario", "unidades disponibles", "existencias")
-_POLICY_KEYWORDS = ("política", "politica", "sla", "devolución", "devolucion", "cobertura", "tarifa", "descuento")
+_INVENTORY_KEYWORDS = ("stock", "inventario", "unidades disponibles", "existencias", "inventory", "units available")
+_POLICY_KEYWORDS = ("política", "politica", "sla", "devolución", "devolucion", "cobertura", "tarifa", "descuento", "policy", "policies", "return", "coverage", "discount")
 
 
 class AgentState(TypedDict, total=False):
@@ -513,7 +517,14 @@ def _make_inventory_tool_node(
 def _tool_failed_node(state: AgentState) -> dict[str, Any]:
     tool_result = state.get("tool_result") or {}
     error = tool_result.get("error", "error desconocido")
-    return {"answer": f"No pude confirmar esa información en este momento ({error}). Probá de nuevo en unos minutos."}
+    return {
+        "answer": localize(
+            state["question"],
+            es=f"No pude confirmar esa información en este momento ({error}). Probá de nuevo en unos minutos.",
+            # El detalle de la tool viene en español: no se mezcla en la respuesta.
+            en="I couldn't confirm that information right now. Please try again in a few minutes.",
+        )
+    }
 
 
 def _tool_result_to_context_chunks(tool_result: dict[str, Any] | None) -> list[dict[str, Any]]:
@@ -613,7 +624,10 @@ def _make_output_guard_node(
         result = validate_fn(answer)
         if result is not None:
             _record_guardrail(result, state, audit_fn)
-            return {"answer": result.message, "guardrail_name": result.guardrail_name}
+            message = result.message
+            if message == OUTPUT_VALIDATION_FALLBACK_MESSAGE:
+                message = localize(state.get("question") or "", es=message, en=OUTPUT_VALIDATION_FALLBACK_MESSAGE_EN)
+            return {"answer": message, "guardrail_name": result.guardrail_name}
 
         suffix = state.get("guardrail_redirect_suffix")
         if suffix:
@@ -625,7 +639,7 @@ def _make_output_guard_node(
 
 
 def _no_context_node(state: AgentState) -> dict[str, Any]:
-    return {"answer": NO_CONTEXT_ANSWER}
+    return {"answer": localize(state["question"], es=NO_CONTEXT_ANSWER, en=NO_CONTEXT_ANSWER_EN)}
 
 
 def _empty_question_node(state: AgentState) -> dict[str, Any]:

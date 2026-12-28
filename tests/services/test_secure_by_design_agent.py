@@ -374,7 +374,7 @@ def test_websocket_turns_share_the_same_budget_and_stopping_is_free():
         rejected = ws.receive_json()
 
     assert turns == ["uno", "dos"]
-    assert rejected["event"] == "error" and "Demasiadas consultas" in rejected["data"]["detail"]
+    assert rejected["event"] == "error" and "Too many questions" in rejected["data"]["detail"]
 
 
 # --- 6. Trazabilidad: qué hizo cada nodo y por qué -------------------------------------------------

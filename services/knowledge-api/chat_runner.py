@@ -50,6 +50,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from chat_pubsub import ChatPubSub, channel_for
+from language import localize
 from chat_sessions import ChatMessage, ChatSessionStatus, ChatStore
 from order_access import authorized_order_ids_for
 
@@ -58,6 +59,7 @@ logger = logging.getLogger("chat")
 AgentFn = Callable[..., Awaitable[dict[str, Any]]]
 
 FAILURE_ANSWER = "No se pudo generar una respuesta en este momento."
+FAILURE_ANSWER_EN = "I couldn't generate an answer right now."
 
 _TOKEN_SPLIT = re.compile(r"\S+\s*|\s+")
 
@@ -202,7 +204,7 @@ class ChatManager:
         except Exception:
             # Nunca un stack trace al cliente -- mismo criterio que POST /agent/query.
             logger.exception("Fallo del agente en la sesión %s", session_id)
-            final_text = FAILURE_ANSWER
+            final_text = localize(question, es=FAILURE_ANSWER, en=FAILURE_ANSWER_EN)
 
         streamed = message.text
         replaced = not final_text.startswith(streamed)

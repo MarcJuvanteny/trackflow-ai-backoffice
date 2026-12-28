@@ -29,6 +29,7 @@ py-modules = [
     "agent_graph",
     "mcp_client",
     "intent_extraction",
+    "language",
     "memory_store",
     "memory_proposal",
     "memory_decision",

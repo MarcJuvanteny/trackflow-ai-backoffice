@@ -29,6 +29,10 @@ _STATUS_KEYWORDS = {
     "resuelto": "resolved",
     "descartados": "discarded",
     "descartado": "discarded",
+    "open": "open",
+    "in progress": "in_progress",
+    "resolved": "resolved",
+    "discarded": "discarded",
 }
 _TICKET_ID_RE = re.compile(r"\b(\d+)\b")
 _SKU_RE = re.compile(r"\b[A-Z]{2,}(?:-[A-Z0-9]+){2,}\b")
