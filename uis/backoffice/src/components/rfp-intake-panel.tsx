@@ -79,14 +79,14 @@ type ApprovalRoundState = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  analizando: "Analizando...",
-  descartado: "Descartado",
-  analisis_completo: "Analisis completo",
-  generando_borrador: "Generando propuesta...",
-  "en_evaluación": "En evaluacion",
-  needs_human_review: "Necesita revision humana",
-  "esperando_aprobación": "Esperando aprobacion",
-  terminado: "Terminado",
+  analizando: "Analyzing...",
+  descartado: "Discarded",
+  analisis_completo: "Analysis complete",
+  generando_borrador: "Generating proposal...",
+  "en_evaluación": "In evaluation",
+  needs_human_review: "Needs human review",
+  "esperando_aprobación": "Awaiting approval",
+  terminado: "Completed",
 };
 
 const DEPARTMENT_LABELS: Record<string, string> = {
@@ -97,27 +97,27 @@ const DEPARTMENT_LABELS: Record<string, string> = {
 
 // Valores de `RFPMetadataRecord.services_requested` (classifier.py).
 const SERVICE_LABELS: Record<string, string> = {
-  warehousing: "Almacenaje",
-  last_mile: "Ultima milla",
-  reverse_logistics: "Devoluciones",
+  warehousing: "Warehousing",
+  last_mile: "Last mile",
+  reverse_logistics: "Returns",
 };
 
 // Claves de `RFPDepartmentSection.key_aspects` (workers.py).
 const KEY_ASPECT_LABELS: Record<string, string> = {
-  monthly_volume: "Volumen mensual",
-  peak_volume_context: "Pico de demanda",
-  client_country: "Pais del almacen",
-  destination_country: "Pais de destino",
-  client_sla_expectation: "SLA esperado",
-  special_handling: "Manipulacion especial",
-  client_requests_carrier_options: "Pide opciones de transportista",
-  estimated_return_rate_pct: "Tasa de devolucion estimada",
+  monthly_volume: "Monthly volume",
+  peak_volume_context: "Peak demand",
+  client_country: "Warehouse country",
+  destination_country: "Destination country",
+  client_sla_expectation: "Expected SLA",
+  special_handling: "Special handling",
+  client_requests_carrier_options: "Asks for carrier options",
+  estimated_return_rate_pct: "Estimated return rate",
 };
 
 function formatKeyAspect(key: string, value: unknown): string {
-  if (typeof value === "boolean") return value ? "Si" : "No";
-  if (key === "estimated_return_rate_pct") return `${value} %`;
-  if (key === "monthly_volume" && typeof value === "number") return `${value.toLocaleString("es-ES")} pedidos`;
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (key === "estimated_return_rate_pct") return `${value}%`;
+  if (key === "monthly_volume" && typeof value === "number") return `${value.toLocaleString("en-US")} orders`;
   return String(value);
 }
 
@@ -154,10 +154,10 @@ function ticketDetailFromEvent(event: RfpTicketCreatedEvent): TicketDetail {
 }
 
 function liveStatusLabel(state: RfpStreamState) {
-  if (state.status === "open") return "En vivo";
-  if (state.status === "connecting") return "Conectando...";
-  if (state.status === "unauthorized") return "Sin sesion -- vuelve a iniciar sesion";
-  return `Reconectando en ${Math.ceil(state.retryInMs / 1000)}s (intento ${state.attempt})`;
+  if (state.status === "open") return "Live";
+  if (state.status === "connecting") return "Connecting...";
+  if (state.status === "unauthorized") return "Signed out. Please sign in again";
+  return `Reconnecting in ${Math.ceil(state.retryInMs / 1000)}s (attempt ${state.attempt})`;
 }
 
 export function RfpIntakePanel() {
@@ -273,7 +273,7 @@ export function RfpIntakePanel() {
       const response = await authFetch(`/rfp/tickets/${ticketId}/approval/start`, { method: "POST" });
       const data = (await response.json().catch(() => null)) as ApprovalRoundState | { detail?: string } | null;
       if (!response.ok) {
-        setActionError((data as { detail?: string } | null)?.detail || "No se pudo cargar la ronda de aprobacion.");
+        setActionError((data as { detail?: string } | null)?.detail || "Could not load the approval round.");
         return;
       }
       const roundState = data as ApprovalRoundState;
@@ -301,7 +301,7 @@ export function RfpIntakePanel() {
       const response = await authFetch(`/rfp/tickets/${ticketId}/generate`, { method: "POST" });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        setActionError(data?.detail || "No se pudo generar la propuesta.");
+        setActionError(data?.detail || "Could not generate the proposal.");
         return;
       }
       await refreshTicketList();
@@ -327,7 +327,7 @@ export function RfpIntakePanel() {
       });
       const data = (await response.json().catch(() => null)) as ApprovalRoundState | { detail?: string } | null;
       if (!response.ok) {
-        setActionError((data as { detail?: string } | null)?.detail || "No se pudo registrar la decision.");
+        setActionError((data as { detail?: string } | null)?.detail || "Could not save the decision.");
         return;
       }
       const roundState = data as ApprovalRoundState;
@@ -341,7 +341,7 @@ export function RfpIntakePanel() {
 
   async function submitFile() {
     if (!selectedFile) {
-      setErrorMessage("Selecciona un PDF antes de subir la RFP.");
+      setErrorMessage("Select a PDF before uploading the RFP.");
       return;
     }
 
@@ -356,14 +356,14 @@ export function RfpIntakePanel() {
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setErrorMessage(data?.detail || "No se pudo subir la RFP.");
+        setErrorMessage(data?.detail || "Could not upload the RFP.");
         return;
       }
 
       setSelectedFile(null);
       await refreshTicketList();
     } catch {
-      setErrorMessage("No se pudo conectar con la API para subir la RFP.");
+      setErrorMessage("Could not reach the API to upload the RFP.");
     } finally {
       setIsSubmitting(false);
     }
@@ -372,12 +372,10 @@ export function RfpIntakePanel() {
   return (
     <div className="analysis-grid">
       <section className="card analysis-intro-card">
-        <div className="eyebrow">Recepcion de RFPs</div>
-        <h2 className="panel-title">Sube una RFP en PDF y sigue su ticket en tiempo real</h2>
+        <div className="eyebrow">RFP intake</div>
+        <h2 className="panel-title">Upload an RFP and follow its ticket live</h2>
         <p className="analysis-copy">
-          Se crea un ticket por cada PDF subido. El analisis (conversion, clasificacion, y reparto
-          por departamento) corre en segundo plano -- esta pantalla se refresca sola mientras el
-          ticket esta en &quot;Analizando...&quot;.
+          Each PDF opens a ticket. It is converted, classified and routed to the right departments in the background, and this page updates by itself.
         </p>
 
         <label
@@ -390,18 +388,18 @@ export function RfpIntakePanel() {
           onDrop={onDrop}
         >
           <input type="file" accept=".pdf,application/pdf" onChange={onFileChange} className="sr-only" />
-          <span className="upload-kicker">PDF / multipart</span>
-          <strong>{selectedFile ? selectedFile.name : "Arrastra tu RFP en PDF aqui"}</strong>
+          <span className="upload-kicker">PDF file</span>
+          <strong>{selectedFile ? selectedFile.name : "Drop your RFP here"}</strong>
           <span>
             {selectedFile
-              ? `${Math.max(1, Math.round(selectedFile.size / 1024))} KB listos para enviar`
-              : "o haz clic para seleccionarlo desde tu equipo"}
+              ? `${Math.max(1, Math.round(selectedFile.size / 1024))} KB ready to upload`
+              : "or click to choose a file"}
           </span>
         </label>
 
         <div className="analysis-actions">
           <button type="button" className="primary-button" onClick={submitFile} disabled={isSubmitting}>
-            {isSubmitting ? "Subiendo..." : "Subir RFP"}
+            {isSubmitting ? "Uploading..." : "Upload RFP"}
           </button>
         </div>
 
@@ -412,7 +410,7 @@ export function RfpIntakePanel() {
         <div className="section-header-row">
           <div>
             <h3 className="panel-title">Tickets</h3>
-            <p className="section-caption">Mas reciente primero. Las RFP nuevas aparecen solas, sin recargar.</p>
+            <p className="section-caption">Newest first. New RFPs appear without reloading.</p>
           </div>
           <span className="rfp-live-pill" data-state={streamState.status} role="status">
             {liveStatusLabel(streamState)}
@@ -423,23 +421,23 @@ export function RfpIntakePanel() {
           {lastArrival ? (
             <div className="rfp-arrival-banner">
               <span>
-                <strong>Nueva RFP{newTicketIds.size > 1 ? ` (+${newTicketIds.size - 1} mas)` : ""}:</strong>{" "}
+                <strong>New RFP{newTicketIds.size > 1 ? ` (+${newTicketIds.size - 1} more)` : ""}:</strong>{" "}
                 Ticket #{lastArrival.ticket_id}
-                {lastArrival.client_name ? ` -- ${lastArrival.client_name}` : ""}
+                {lastArrival.client_name ? ` · ${lastArrival.client_name}` : ""}
                 {lastArrival.client_country ? ` (${lastArrival.client_country})` : ""}
                 {lastArrival.services_requested.length > 0
-                  ? ` -- ${lastArrival.services_requested.map((id) => DEPARTMENT_LABELS[id] ?? id).join(", ")}`
+                  ? ` · ${lastArrival.services_requested.map((id) => SERVICE_LABELS[id] ?? id).join(", ")}`
                   : ""}
               </span>
               <button type="button" className="secondary-button" onClick={dismissNewTickets}>
-                Marcar como vistas
+                Mark as seen
               </button>
             </div>
           ) : null}
         </div>
 
         {tickets.length === 0 ? (
-          <p className="section-caption">Todavia no subiste ninguna RFP.</p>
+          <p className="section-caption">No RFPs yet.</p>
         ) : (
           <ul className="summary-list">
             {tickets.map((detail) => (
@@ -450,9 +448,9 @@ export function RfpIntakePanel() {
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span>
-                    {newTicketIds.has(detail.ticket.id) ? <span className="rfp-new-badge">Nueva</span> : null}
+                    {newTicketIds.has(detail.ticket.id) ? <span className="rfp-new-badge">New</span> : null}
                     Ticket #{detail.ticket.id}
-                    {detail.metadata?.client_name ? ` -- ${detail.metadata.client_name}` : ""}
+                    {detail.metadata?.client_name ? ` · ${detail.metadata.client_name}` : ""}
                   </span>
                   <span className={statusBadgeClass(detail.ticket.status)}>
                     {STATUS_LABELS[detail.ticket.status] ?? detail.ticket.status}
@@ -468,12 +466,12 @@ export function RfpIntakePanel() {
                 {detail.metadata ? (
                   <div className="section-caption">
                     <div>
-                      Pais: {detail.metadata.client_country ?? "N/D"} - Volumen mensual:{" "}
-                      {detail.metadata.monthly_volume ?? "N/D"} - Servicios:{" "}
+                      Country: {detail.metadata.client_country ?? "N/D"} · Monthly volume:{" "}
+                      {detail.metadata.monthly_volume ?? "N/D"} · Services:{" "}
                       {detail.metadata.services_requested.map((id) => SERVICE_LABELS[id] ?? id).join(", ") || "N/D"}
                     </div>
                     <div>
-                      Departamentos:{" "}
+                      Departments:{" "}
                       {detail.metadata.departments_needed.map((id) => DEPARTMENT_LABELS[id] ?? id).join(", ") || "N/D"}
                     </div>
                   </div>
@@ -491,8 +489,8 @@ export function RfpIntakePanel() {
                             <span>{DEPARTMENT_LABELS[section.department_id] ?? section.department_id}</span>
                             <strong>
                               {section.approval_status
-                                ? `${section.approval_status}${section.approver ? ` -- ${section.approver}` : ""}`
-                                : `${aspects.length} aspectos clave`}
+                                ? `${section.approval_status}${section.approver ? ` · ${section.approver}` : ""}`
+                                : `${aspects.length} key aspects`}
                             </strong>
                           </div>
                           {showAnalysis ? (
@@ -509,7 +507,7 @@ export function RfpIntakePanel() {
                               ) : null}
                               {questions.length > 0 ? (
                                 <div className="rfp-open-questions">
-                                  <p>Preguntas abiertas para el cliente</p>
+                                  <p>Open questions for the client</p>
                                   <ul>
                                     {questions.map((question) => (
                                       <li key={question}>{question}</li>
@@ -533,7 +531,7 @@ export function RfpIntakePanel() {
                       onClick={() => triggerGeneration(detail.ticket.id)}
                       disabled={busyAction === `generate:${detail.ticket.id}`}
                     >
-                      {busyAction === `generate:${detail.ticket.id}` ? "Generando..." : "Generar propuesta"}
+                      {busyAction === `generate:${detail.ticket.id}` ? "Generating..." : "Generate proposal"}
                     </button>
                   </div>
                 ) : null}
@@ -545,16 +543,16 @@ export function RfpIntakePanel() {
                       className="secondary-button"
                       onClick={() => loadApprovalRound(detail.ticket.id)}
                     >
-                      Iniciar aprobacion por departamento
+                      Start department approval
                     </button>
                   </div>
                 ) : null}
 
                 {detail.ticket.status === "esperando_aprobación" && approvalsByTicket[detail.ticket.id] ? (
                   <div className="section-caption" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                    <strong>Aprobacion pendiente por departamento</strong>
+                    <strong>Pending department approvals</strong>
                     {approvalsByTicket[detail.ticket.id].length === 0 ? (
-                      <span>Sin aprobaciones pendientes -- actualizando...</span>
+                      <span>No pending approvals. Updating...</span>
                     ) : (
                       approvalsByTicket[detail.ticket.id].map((approval) => {
                         const reasonKey = `${detail.ticket.id}:${approval.department_id}`;
@@ -562,11 +560,11 @@ export function RfpIntakePanel() {
                           <div key={approval.department_id} className="approval-card">
                             <div style={{ display: "flex", justifyContent: "space-between" }}>
                               <strong>{DEPARTMENT_LABELS[approval.department_id] ?? approval.department_id}</strong>
-                              <span>Responsable: {approval.approver}</span>
+                              <span>Owner: {approval.approver}</span>
                             </div>
                             <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.85rem" }}>{approval.draft_content}</pre>
                             <textarea
-                              placeholder="Motivo (obligatorio para rechazar / pedir cambios)"
+                              placeholder="Reason (required to reject or request changes)"
                               value={reasonDrafts[reasonKey] ?? ""}
                               onChange={(event) =>
                                 setReasonDrafts((prev) => ({ ...prev, [reasonKey]: event.target.value }))
@@ -580,7 +578,7 @@ export function RfpIntakePanel() {
                                 disabled={busyAction === `approve:${detail.ticket.id}:${approval.department_id}`}
                                 onClick={() => submitDecision(detail.ticket.id, approval.department_id, "approve")}
                               >
-                                Aprobar
+                                Approve
                               </button>
                               <button
                                 type="button"
@@ -588,7 +586,7 @@ export function RfpIntakePanel() {
                                 disabled={busyAction === `request_changes:${detail.ticket.id}:${approval.department_id}`}
                                 onClick={() => submitDecision(detail.ticket.id, approval.department_id, "request_changes")}
                               >
-                                Pedir cambios
+                                Request changes
                               </button>
                               <button
                                 type="button"
@@ -596,7 +594,7 @@ export function RfpIntakePanel() {
                                 disabled={busyAction === `reject:${detail.ticket.id}:${approval.department_id}`}
                                 onClick={() => submitDecision(detail.ticket.id, approval.department_id, "reject")}
                               >
-                                Rechazar
+                                Reject
                               </button>
                             </div>
                           </div>
@@ -608,7 +606,7 @@ export function RfpIntakePanel() {
 
                 {detail.ticket.status === "terminado" && detail.final_document ? (
                   <div className="section-caption">
-                    <strong>Documento final ({detail.final_document.currency})</strong>
+                    <strong>Final document ({detail.final_document.currency})</strong>
                     {Object.entries(detail.final_document.sections).map(([departmentId, content]) => (
                       <details key={departmentId}>
                         <summary>{DEPARTMENT_LABELS[departmentId] ?? departmentId}</summary>

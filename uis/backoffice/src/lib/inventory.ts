@@ -111,13 +111,13 @@ export function createInventoryApi(request: ApiRequester) {
   return {
     async listProducts(): Promise<InventoryProduct[]> {
       const response = await request("/inventory/products", { cache: "no-store" });
-      await assertOk(response, "No se pudo cargar el inventario.");
+      await assertOk(response, "Could not load the inventory.");
       return (await response.json()) as InventoryProduct[];
     },
 
     async getProduct(productId: number): Promise<InventoryProduct> {
       const response = await request(`/inventory/products/${productId}`, { cache: "no-store" });
-      await assertOk(response, "No se pudo cargar el producto.");
+      await assertOk(response, "Could not load the product.");
       return (await response.json()) as InventoryProduct;
     },
 
@@ -127,7 +127,7 @@ export function createInventoryApi(request: ApiRequester) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      await assertOk(response, "No se pudo crear el producto.");
+      await assertOk(response, "Could not create the product.");
       return (await response.json()) as InventoryProduct;
     },
 
@@ -137,7 +137,7 @@ export function createInventoryApi(request: ApiRequester) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      await assertOk(response, "No se pudo registrar la entrada de stock.");
+      await assertOk(response, "Could not log the inbound order.");
       return (await response.json()) as InventoryInboundOrder;
     },
 
@@ -147,13 +147,13 @@ export function createInventoryApi(request: ApiRequester) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      await assertOk(response, "No se pudo registrar la salida de stock.");
+      await assertOk(response, "Could not log the outbound order.");
       return (await response.json()) as InventoryOutboundOrder;
     },
 
     async listOrders(): Promise<InventoryMovement[]> {
       const response = await request("/inventory/orders", { cache: "no-store" });
-      await assertOk(response, "No se pudieron cargar los movimientos de inventario.");
+      await assertOk(response, "Could not load the stock movements.");
       return (await response.json()) as InventoryMovement[];
     },
   };

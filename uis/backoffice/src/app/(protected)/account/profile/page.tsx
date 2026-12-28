@@ -5,8 +5,8 @@ export default function AccountProfilePage() {
   return (
     <BackofficeShell
       activeKey="account"
-      title="Mi cuenta"
-      subtitle="Consulta tu email y actualiza tus datos de contacto."
+      title="My account"
+      subtitle="Check your email and update your contact details."
     >
       <AccountProfilePanel />
     </BackofficeShell>

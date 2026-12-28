@@ -5,8 +5,8 @@ export default function SuppliersPage() {
   return (
     <BackofficeShell
       activeKey="suppliers"
-      title="Directorio de proveedores"
-      subtitle="Consulta, filtra y actualiza los proveedores de Los Angeles y Zaragoza."
+      title="Supplier directory"
+      subtitle="Browse, filter and update suppliers in Los Angeles and Zaragoza."
     >
       <SuppliersDirectoryPanel />
     </BackofficeShell>

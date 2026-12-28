@@ -43,14 +43,14 @@ export function AccountProfilePanel() {
 
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        setErrorMessage(extractErrorMessage(data, "No se pudo actualizar el perfil."));
+        setErrorMessage(extractErrorMessage(data, "Could not update the profile."));
         return;
       }
 
       await refreshUser();
-      setSuccessMessage("Perfil actualizado correctamente.");
+      setSuccessMessage("Profile updated.");
     } catch {
-      setErrorMessage("No se pudo conectar con la API para actualizar el perfil.");
+      setErrorMessage("Could not reach the API to update the profile.");
     } finally {
       setIsSubmitting(false);
     }
@@ -59,22 +59,22 @@ export function AccountProfilePanel() {
   return (
     <div className="analysis-grid">
       <section className="card">
-        <div className="eyebrow">Cuenta</div>
-        <h2 className="panel-title">Datos de sesion</h2>
+        <div className="eyebrow">Account</div>
+        <h2 className="panel-title">Session details</h2>
         <p className="section-caption">
-          Email: <strong>{user?.email}</strong> · Rol: <strong>{user?.role}</strong>
+          Email: <strong>{user?.email}</strong> · Role: <strong>{user?.role}</strong>
         </p>
         <p className="section-caption">
-          <Link href="/account/change-password">Cambiar contrasena</Link>
+          <Link href="/account/change-password">Change password</Link>
         </p>
       </section>
 
       <section className="card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Editar perfil</h3>
+            <h3 className="panel-title">Edit profile</h3>
             <p className="section-caption">
-              Actualiza tu nombre y datos de contacto. Los cambios se guardan con PUT /profiles/me.
+              Update your name and contact details.
             </p>
           </div>
         </div>
@@ -84,7 +84,7 @@ export function AccountProfilePanel() {
 
         <form className="supplier-form-grid" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>Nombre</span>
+            <span>Name</span>
             <input
               type="text"
               value={formState.name}
@@ -93,7 +93,7 @@ export function AccountProfilePanel() {
           </label>
 
           <label className="field-block">
-            <span>Telefono</span>
+            <span>Phone</span>
             <input
               type="text"
               value={formState.phone}
@@ -102,7 +102,7 @@ export function AccountProfilePanel() {
           </label>
 
           <label className="field-block field-block-wide">
-            <span>Direccion</span>
+            <span>Address</span>
             <input
               type="text"
               value={formState.address}
@@ -112,7 +112,7 @@ export function AccountProfilePanel() {
 
           <div className="supplier-form-actions field-block-wide">
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Guardando..." : "Guardar cambios"}
+              {isSubmitting ? "Saving..." : "Save changes"}
             </button>
           </div>
         </form>

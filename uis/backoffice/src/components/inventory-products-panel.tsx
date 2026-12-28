@@ -11,7 +11,7 @@ function getStockBadgeClass(currentStock: number): string {
 }
 
 function getStockLabel(currentStock: number): string {
-  return currentStock <= LOW_STOCK_THRESHOLD ? "Stock bajo" : "Stock saludable";
+  return currentStock <= LOW_STOCK_THRESHOLD ? "Low stock" : "Healthy";
 }
 
 function getListErrorMessage(error: unknown): string {
@@ -26,7 +26,7 @@ function getListErrorMessage(error: unknown): string {
     return error.message;
   }
 
-  return "No se pudo conectar con la API de inventario.";
+  return "Could not reach the inventory API.";
 }
 
 export function InventoryProductsPanel() {
@@ -75,24 +75,24 @@ export function InventoryProductsPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Inventario unificado</div>
-          <h2 className="panel-title">Productos y stock por almacen</h2>
+          <div className="eyebrow">Unified inventory</div>
+          <h2 className="panel-title">Products and stock by warehouse</h2>
           <p className="analysis-copy">
-            Cada fila permite crear una orden de entrada o salida para ese producto.
+            Create an inbound or outbound order from any row.
           </p>
         </div>
 
         <div className="suppliers-summary-strip">
           <article className="supplier-stat-card">
-            <span>Productos</span>
+            <span>Products</span>
             <strong>{products.length}</strong>
           </article>
           <article className="supplier-stat-card supplier-stat-card-suspended">
-            <span>Stock bajo</span>
+            <span>Low stock</span>
             <strong>{lowStockCount}</strong>
           </article>
           <article className="supplier-stat-card supplier-stat-card-active">
-            <span>Unidades totales</span>
+            <span>Total units</span>
             <strong>{totalUnits}</strong>
           </article>
         </div>
@@ -101,14 +101,14 @@ export function InventoryProductsPanel() {
       <section className="card suppliers-table-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Listado de productos</h3>
-            <p className="section-caption">Nombre, SKU, cliente, categoria, almacen y stock actual.</p>
+            <h3 className="panel-title">Products</h3>
+            <p className="section-caption">Stock is calculated from logged movements.</p>
           </div>
           <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
             <Link href="/inventory/orders" className="secondary-button compact-button">
-              Ver historial de ordenes
+              View order history
             </Link>
-            <div className="summary-pill">{isLoading ? "Cargando..." : `${products.length} productos`}</div>
+            <div className="summary-pill">{isLoading ? "Loading..." : `${products.length} products`}</div>
           </div>
         </div>
 
@@ -116,7 +116,7 @@ export function InventoryProductsPanel() {
           <p className="feedback-error">
             {listError}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshProducts()}>
-              Reintentar
+              Retry
             </button>
           </p>
         ) : null}
@@ -125,14 +125,14 @@ export function InventoryProductsPanel() {
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Producto</th>
+                <th>Product</th>
                 <th>SKU</th>
-                <th>Cliente</th>
-                <th>Categoria</th>
-                <th>Almacen</th>
-                <th>current_stock</th>
-                <th>Nivel</th>
-                <th>Acciones</th>
+                <th>Client</th>
+                <th>Category</th>
+                <th>Warehouse</th>
+                <th>Stock</th>
+                <th>Level</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -145,7 +145,7 @@ export function InventoryProductsPanel() {
                   </td>
                   <td>{product.sku}</td>
                   <td>{product.client_name}</td>
-                  <td>{product.category}</td>
+                  <td style={{ textTransform: "capitalize" }}>{product.category}</td>
                   <td>{product.warehouse}</td>
                   <td>{product.current_stock}</td>
                   <td>
@@ -157,13 +157,13 @@ export function InventoryProductsPanel() {
                         href={`/inventory/orders/inbound?productId=${product.id}`}
                         className="secondary-button compact-button"
                       >
-                        Crear entrada
+                        Inbound
                       </Link>
                       <Link
                         href={`/inventory/orders/outbound?productId=${product.id}`}
                         className="primary-button compact-button"
                       >
-                        Crear salida
+                        Outbound
                       </Link>
                     </div>
                   </td>
@@ -174,7 +174,7 @@ export function InventoryProductsPanel() {
         </div>
 
         {!isLoading && !listError && products.length === 0 ? (
-          <p className="empty-state-inline">No hay productos para mostrar.</p>
+          <p className="empty-state-inline">No products to show.</p>
         ) : null}
       </section>
     </div>

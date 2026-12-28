@@ -5,8 +5,8 @@ export default function InventoryInboundOrderPage() {
   return (
     <BackofficeShell
       activeKey="inventory-products"
-      title="Inventario · Orden de entrada"
-      subtitle="Registra recepciones de stock en el almacen."
+      title="Inventory · Inbound order"
+      subtitle="Log stock received at the warehouse."
     >
       <InventoryInboundOrderPanel />
     </BackofficeShell>

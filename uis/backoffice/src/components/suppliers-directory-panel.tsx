@@ -17,6 +17,17 @@ const categoryOptions = [
   "cleaning_and_facilities",
 ] as const;
 
+const categoryLabels: Record<string, string> = {
+  carrier_last_mile: "Last mile",
+  carrier_international: "International",
+  warehouse_supplies: "Warehouse supplies",
+  packaging_materials: "Packaging",
+  reverse_logistics: "Reverse logistics",
+  fleet_maintenance: "Fleet maintenance",
+  it_and_wms_software: "IT and WMS software",
+  cleaning_and_facilities: "Cleaning and facilities",
+};
+
 type SupplierStatus = "active" | "suspended";
 
 type SupplierRecord = {
@@ -70,7 +81,7 @@ const initialFormState: FormState = {
 };
 
 function formatCurrency(rate: number, currency: string) {
-  return new Intl.NumberFormat("es-ES", {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     minimumFractionDigits: 2,
@@ -103,7 +114,7 @@ async function requestSuppliers(authFetch: AuthFetch, country: string, category:
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(extractErrorMessage(data, "No se pudo cargar el directorio de proveedores."));
+    throw new Error(extractErrorMessage(data, "Could not load the supplier directory."));
   }
 
   return (data ?? []) as SupplierRecord[];
@@ -135,7 +146,7 @@ export function SuppliersDirectoryPanel() {
       );
     } catch (error) {
       setSuppliers([]);
-      setListError(error instanceof Error ? error.message : "No se pudo conectar con la API de proveedores.");
+      setListError(error instanceof Error ? error.message : "Could not reach the suppliers API.");
     } finally {
       setIsLoading(false);
     }
@@ -209,15 +220,15 @@ export function SuppliersDirectoryPanel() {
 
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        setFeedbackError(extractErrorMessage(data, "La API rechazo el alta del proveedor."));
+        setFeedbackError(extractErrorMessage(data, "The API rejected the new supplier."));
         return;
       }
 
       setFormState(initialFormState);
-      setFeedbackSuccess("Proveedor registrado correctamente.");
+      setFeedbackSuccess("Supplier added.");
       await refreshSuppliers(selectedCountry, selectedCategory);
     } catch {
-      setFeedbackError("No se pudo registrar el proveedor en la API.");
+      setFeedbackError("Could not add the supplier.");
     } finally {
       setIsSubmitting(false);
     }
@@ -238,16 +249,16 @@ export function SuppliersDirectoryPanel() {
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setFeedbackError(extractErrorMessage(data, "No se pudo actualizar la tarifa."));
+        setFeedbackError(extractErrorMessage(data, "Could not update the rate."));
         return;
       }
 
       const updatedSupplier = data as SupplierRecord;
       setSuppliers((current) => current.map((supplier) => supplier.id === supplierId ? updatedSupplier : supplier));
       setRateDrafts((current) => ({ ...current, [supplierId]: updatedSupplier.rate_per_shipment.toFixed(2) }));
-      setFeedbackSuccess(`Tarifa actualizada para ${updatedSupplier.name}.`);
+      setFeedbackSuccess(`Rate updated for ${updatedSupplier.name}.`);
     } catch {
-      setFeedbackError("No se pudo conectar con la API para actualizar la tarifa.");
+      setFeedbackError("Could not reach the API to update the rate.");
     } finally {
       setUpdatingIds((current) => current.filter((id) => id !== supplierId));
     }
@@ -268,15 +279,15 @@ export function SuppliersDirectoryPanel() {
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setFeedbackError(extractErrorMessage(data, "No se pudo cambiar el estado del proveedor."));
+        setFeedbackError(extractErrorMessage(data, "Could not change the supplier status."));
         return;
       }
 
       const updatedSupplier = data as SupplierRecord;
       setSuppliers((current) => current.map((item) => item.id === supplier.id ? updatedSupplier : item));
-      setFeedbackSuccess(`Estado actualizado para ${updatedSupplier.name}.`);
+      setFeedbackSuccess(`Status updated for ${updatedSupplier.name}.`);
     } catch {
-      setFeedbackError("No se pudo conectar con la API para cambiar el estado.");
+      setFeedbackError("Could not reach the API to change the status.");
     } finally {
       setUpdatingIds((current) => current.filter((id) => id !== supplier.id));
     }
@@ -286,24 +297,24 @@ export function SuppliersDirectoryPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Directorio de proveedores</div>
-          <h2 className="panel-title">Unifica carriers, embalaje, devoluciones y software operativo</h2>
+          <div className="eyebrow">Supplier directory</div>
+          <h2 className="panel-title">Carriers, packaging, returns and software in one place</h2>
           <p className="analysis-copy">
-            Filtra por mercado o categoria, registra nuevos acuerdos y actualiza tarifas y estado sin recargar la pagina.
+            Filter by market or category, add new agreements, and update rates and status.
           </p>
         </div>
 
         <div className="suppliers-summary-strip">
           <article className="supplier-stat-card supplier-stat-card-active">
-            <span>Activos</span>
+            <span>Active</span>
             <strong>{activeCount}</strong>
           </article>
           <article className="supplier-stat-card supplier-stat-card-suspended">
-            <span>Suspendidos</span>
+            <span>Suspended</span>
             <strong>{suspendedCount}</strong>
           </article>
           <article className="supplier-stat-card">
-            <span>Total visible</span>
+            <span>Total shown</span>
             <strong>{suppliers.length}</strong>
           </article>
         </div>
@@ -312,16 +323,16 @@ export function SuppliersDirectoryPanel() {
       <section className="card suppliers-toolbar-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Filtros operativos</h3>
-            <p className="section-caption">El listado se refresca automaticamente al cambiar pais o categoria.</p>
+            <h3 className="panel-title">Filters</h3>
+            <p className="section-caption">The list updates as you change country or category.</p>
           </div>
         </div>
 
         <div className="suppliers-filters-grid">
           <label className="field-block">
-            <span>Pais</span>
+            <span>Country</span>
             <select value={selectedCountry} onChange={(event) => setSelectedCountry(event.target.value)}>
-              <option value="">Todos</option>
+              <option value="">All</option>
               {countryOptions.map((country) => (
                 <option key={country} value={country}>{country}</option>
               ))}
@@ -329,11 +340,11 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block">
-            <span>Categoria</span>
+            <span>Category</span>
             <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)}>
-              <option value="">Todas</option>
+              <option value="">All</option>
               {categoryOptions.map((category) => (
-                <option key={category} value={category}>{category}</option>
+                <option key={category} value={category}>{categoryLabels[category] ?? category}</option>
               ))}
             </select>
           </label>
@@ -343,17 +354,17 @@ export function SuppliersDirectoryPanel() {
       <section className="card suppliers-table-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Listado completo</h3>
-            <p className="section-caption">Vista resumida con pais, categorias, tarifa y acciones operativas por fila.</p>
+            <h3 className="panel-title">All suppliers</h3>
+            <p className="section-caption">Country, categories, rate and actions for each supplier.</p>
           </div>
-          <div className="summary-pill">{isLoading ? "Cargando..." : `${suppliers.length} proveedores`}</div>
+          <div className="summary-pill">{isLoading ? "Loading..." : `${suppliers.length} suppliers`}</div>
         </div>
 
         {listError ? (
           <p className="feedback-error">
             {listError}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshSuppliers()}>
-              Reintentar
+              Retry
             </button>
           </p>
         ) : null}
@@ -364,12 +375,12 @@ export function SuppliersDirectoryPanel() {
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Proveedor</th>
-                <th>Pais</th>
-                <th>Categorias</th>
-                <th>Tarifa</th>
-                <th>Estado</th>
-                <th>Acciones</th>
+                <th>Supplier</th>
+                <th>Country</th>
+                <th>Categories</th>
+                <th>Rate</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -382,14 +393,14 @@ export function SuppliersDirectoryPanel() {
                     <td>
                       <div className="supplier-name-cell">
                         <strong>{supplier.name}</strong>
-                        <span>{supplier.service_zone || supplier.contact_email || "Sin detalle adicional"}</span>
+                        <span>{supplier.service_zone || supplier.contact_email || "No further details"}</span>
                       </div>
                     </td>
                     <td>{supplier.country}</td>
                     <td>
                       <div className="category-chip-list">
                         {(supplier.categories ?? []).map((category) => (
-                          <span key={category} className="category-chip">{category}</span>
+                          <span key={category} className="category-chip">{categoryLabels[category] ?? category}</span>
                         ))}
                       </div>
                     </td>
@@ -406,15 +417,15 @@ export function SuppliersDirectoryPanel() {
                       </div>
                     </td>
                     <td>
-                      <span className={statusClass}>{supplier.status === "active" ? "Activo" : "Suspendido"}</span>
+                      <span className={statusClass}>{supplier.status === "active" ? "Active" : "Suspended"}</span>
                     </td>
                     <td>
                       <div className="row-actions">
                         <button type="button" className="secondary-button compact-button" onClick={() => void updateRate(supplier.id)} disabled={isUpdating}>
-                          Guardar tarifa
+                          Save rate
                         </button>
                         <button type="button" className="primary-button compact-button" onClick={() => void toggleStatus(supplier)} disabled={isUpdating}>
-                          {supplier.status === "active" ? "Suspender" : "Activar"}
+                          {supplier.status === "active" ? "Suspend" : "Activate"}
                         </button>
                       </div>
                     </td>
@@ -425,7 +436,7 @@ export function SuppliersDirectoryPanel() {
               {!isLoading && !listError && !suppliers.length ? (
                 <tr>
                   <td colSpan={6}>
-                    <div className="empty-state-inline">No hay proveedores para los filtros seleccionados.</div>
+                    <div className="empty-state-inline">No suppliers match these filters.</div>
                   </td>
                 </tr>
               ) : null}
@@ -437,14 +448,14 @@ export function SuppliersDirectoryPanel() {
       <section className="card supplier-form-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Registrar proveedor nuevo</h3>
-            <p className="section-caption">Si algun dato no es valido, el error aparece junto al formulario.</p>
+            <h3 className="panel-title">Add a supplier</h3>
+            <p className="section-caption">If a value is not valid, the error appears next to the form.</p>
           </div>
         </div>
 
         <form className="supplier-form-grid" onSubmit={(event) => void submitSupplier(event)}>
           <label className="field-block">
-            <span>Nombre</span>
+            <span>Name</span>
             <input
               type="text"
               value={formState.name}
@@ -454,7 +465,7 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block">
-            <span>Pais</span>
+            <span>Country</span>
             <select
               value={formState.country}
               onChange={(event) => onCountryChange(event.target.value)}
@@ -466,7 +477,7 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block">
-            <span>Tarifa</span>
+            <span>Rate</span>
             <input
               type="number"
               min="0.01"
@@ -478,23 +489,23 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block">
-            <span>Moneda</span>
+            <span>Currency</span>
             <input type="text" value={formState.currency} readOnly />
           </label>
 
           <label className="field-block">
-            <span>Estado inicial</span>
+            <span>Initial status</span>
             <select
               value={formState.status}
               onChange={(event) => setFormState((current) => ({ ...current, status: event.target.value as SupplierStatus }))}
             >
-              <option value="active">Activo</option>
-              <option value="suspended">Suspendido</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
             </select>
           </label>
 
           <label className="field-block">
-            <span>Zona de servicio</span>
+            <span>Service area</span>
             <input
               type="text"
               value={formState.service_zone}
@@ -503,7 +514,7 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block">
-            <span>Email de contacto</span>
+            <span>Contact email</span>
             <input
               type="email"
               value={formState.contact_email}
@@ -512,7 +523,7 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <label className="field-block field-block-wide">
-            <span>Notas</span>
+            <span>Notes</span>
             <textarea
               rows={4}
               value={formState.notes}
@@ -521,7 +532,7 @@ export function SuppliersDirectoryPanel() {
           </label>
 
           <fieldset className="field-block field-block-wide category-picker">
-            <legend>Categorias</legend>
+            <legend>Categories</legend>
             <div className="category-picker-grid">
               {categoryOptions.map((category) => {
                 const checked = formState.categories.includes(category);
@@ -532,7 +543,7 @@ export function SuppliersDirectoryPanel() {
                       checked={checked}
                       onChange={() => onCategoryToggle(category)}
                     />
-                    <span>{category}</span>
+                    <span>{categoryLabels[category] ?? category}</span>
                   </label>
                 );
               })}
@@ -541,7 +552,7 @@ export function SuppliersDirectoryPanel() {
 
           <div className="supplier-form-actions field-block-wide">
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Registrando..." : "Registrar proveedor"}
+              {isSubmitting ? "Saving..." : "Add supplier"}
             </button>
           </div>
         </form>

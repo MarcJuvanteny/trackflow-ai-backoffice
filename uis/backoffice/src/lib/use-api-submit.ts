@@ -35,7 +35,7 @@ export function useApiSubmit() {
       setState({
         isSubmitting: false,
         errorMessage:
-          error instanceof Error ? error.message : "No se pudo conectar con la API.",
+          error instanceof Error ? error.message : "Could not reach the API.",
       });
     }
   }, []);

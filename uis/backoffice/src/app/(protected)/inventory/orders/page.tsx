@@ -5,8 +5,8 @@ export default function InventoryOrdersPage() {
   return (
     <BackofficeShell
       activeKey="inventory-products"
-      title="Inventario · Historial de ordenes"
-      subtitle="Consulta todas las entradas y salidas en una vista de solo lectura."
+      title="Inventory · Order history"
+      subtitle="Review every inbound and outbound movement. Read only."
     >
       <InventoryOrdersHistoryPanel />
     </BackofficeShell>

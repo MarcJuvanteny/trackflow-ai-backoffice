@@ -30,13 +30,13 @@ export function ForgotPasswordForm() {
           { method: "POST", service: "incidents-api" }
         );
       } catch {
-        throw new Error("No se pudo conectar con la API.");
+        throw new Error("Could not reach the API.");
       }
 
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setErrorMessage(extractErrorMessage(data, "No se pudo procesar la solicitud."));
+        setErrorMessage(extractErrorMessage(data, "Could not process the request."));
         return;
       }
 
@@ -48,14 +48,14 @@ export function ForgotPasswordForm() {
     <div className="auth-page">
       <section className="card auth-card">
         <div className="eyebrow">TrackFlow Backoffice</div>
-        <h1 className="panel-title">Recuperar contrasena</h1>
+        <h1 className="panel-title">Recover password</h1>
         <p className="section-caption">
-          Introduce tu email corporativo y te enviaremos un enlace para restablecer tu contrasena.
+          Enter your work email and we will send you a link to reset your password.
         </p>
 
         {isSubmitted ? (
           <p className="feedback-success">
-            Si esa direccion esta registrada, recibiras un enlace de restablecimiento en breve.
+            If that address is registered, you will receive a reset link shortly.
           </p>
         ) : (
           <form className="auth-form" onSubmit={(event) => void onSubmit(event)}>
@@ -73,13 +73,13 @@ export function ForgotPasswordForm() {
             {errorMessage ? <p className="feedback-error">{errorMessage}</p> : null}
 
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Enviando..." : "Enviar enlace"}
+              {isSubmitting ? "Sending..." : "Send link"}
             </button>
           </form>
         )}
 
         <p className="auth-links">
-          <Link href="/login">Volver a iniciar sesion</Link>
+          <Link href="/login">Back to sign in</Link>
         </p>
       </section>
     </div>

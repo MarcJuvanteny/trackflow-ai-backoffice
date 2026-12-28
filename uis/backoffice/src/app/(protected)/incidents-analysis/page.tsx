@@ -5,8 +5,8 @@ export default function IncidentsAnalysisPage() {
   return (
     <BackofficeShell
       activeKey="incidents"
-      title="Analisis de incidencias"
-      subtitle="Carga un CSV, ejecuta el analisis contra la API y descarga el ultimo resumen en CSV."
+      title="Incident analysis"
+      subtitle="Upload a CSV, run the analysis and download the latest summary."
     >
       <IncidentAnalysisPanel />
     </BackofficeShell>

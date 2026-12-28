@@ -5,8 +5,8 @@ export default function IncidentsManagementPage() {
   return (
     <BackofficeShell
       activeKey="incidents-management"
-      title="Gestion de incidencias"
-      subtitle="Filtra, actualiza y registra incidencias operativas."
+      title="Incident management"
+      subtitle="Filter, update and log operational incidents."
     >
       <IncidentsManagementPanel />
     </BackofficeShell>

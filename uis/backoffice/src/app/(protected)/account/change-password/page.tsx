@@ -3,7 +3,7 @@ import { ChangePasswordPanel } from "@/components/change-password-panel";
 
 export default function ChangePasswordPage() {
   return (
-    <BackofficeShell activeKey="account" title="Cambiar contrasena" subtitle="Actualiza la contrasena de tu cuenta.">
+    <BackofficeShell activeKey="account" title="Change password" subtitle="Update your account password.">
       <ChangePasswordPanel />
     </BackofficeShell>
   );

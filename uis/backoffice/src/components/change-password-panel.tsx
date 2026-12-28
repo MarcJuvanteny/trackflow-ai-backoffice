@@ -20,7 +20,7 @@ export function ChangePasswordPanel() {
     setSuccessMessage(null);
 
     if (newPassword !== confirmPassword) {
-      setErrorMessage("Las contrasenas nuevas no coinciden.");
+      setErrorMessage("The new passwords do not match.");
       return;
     }
 
@@ -36,16 +36,16 @@ export function ChangePasswordPanel() {
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setErrorMessage(extractErrorMessage(data, "No se pudo actualizar la contrasena."));
+        setErrorMessage(extractErrorMessage(data, "Could not update the password."));
         return;
       }
 
-      setSuccessMessage("Contrasena actualizada correctamente.");
+      setSuccessMessage("Password updated.");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch {
-      setErrorMessage("No se pudo conectar con la API.");
+      setErrorMessage("Could not reach the API.");
     } finally {
       setIsSubmitting(false);
     }
@@ -55,8 +55,8 @@ export function ChangePasswordPanel() {
     <section className="card">
       <div className="section-header-row">
         <div>
-          <h3 className="panel-title">Cambiar contrasena</h3>
-          <p className="section-caption">Verifica tu contrasena actual antes de establecer una nueva.</p>
+          <h3 className="panel-title">Change password</h3>
+          <p className="section-caption">Confirm your current password before setting a new one.</p>
         </div>
       </div>
 
@@ -65,7 +65,7 @@ export function ChangePasswordPanel() {
 
       <form className="supplier-form-grid" onSubmit={(event) => void onSubmit(event)}>
         <label className="field-block">
-          <span>Contrasena actual</span>
+          <span>Current password</span>
           <input
             type="password"
             value={currentPassword}
@@ -77,7 +77,7 @@ export function ChangePasswordPanel() {
         </label>
 
         <label className="field-block">
-          <span>Nueva contrasena</span>
+          <span>New password</span>
           <input
             type="password"
             value={newPassword}
@@ -89,7 +89,7 @@ export function ChangePasswordPanel() {
         </label>
 
         <label className="field-block">
-          <span>Confirmar nueva contrasena</span>
+          <span>Confirm new password</span>
           <input
             type="password"
             value={confirmPassword}
@@ -102,7 +102,7 @@ export function ChangePasswordPanel() {
 
         <div className="supplier-form-actions field-block-wide">
           <button type="submit" className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? "Actualizando..." : "Actualizar contrasena"}
+            {isSubmitting ? "Updating..." : "Update password"}
           </button>
         </div>
       </form>

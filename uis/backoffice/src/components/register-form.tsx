@@ -45,7 +45,7 @@ export function RegisterForm() {
     setFieldErrors({});
 
     if (formState.password !== formState.confirmPassword) {
-      setFieldErrors({ confirmPassword: "Las contrasenas no coinciden." });
+      setFieldErrors({ confirmPassword: "The passwords do not match." });
       return;
     }
 
@@ -71,7 +71,7 @@ export function RegisterForm() {
           { method: "POST", service: "incidents-api" }
         );
       } catch {
-        throw new Error("No se pudo conectar con el servidor. Verifica tu conexion e intentalo de nuevo.");
+        throw new Error("Could not reach the server. Check your connection and try again.");
       }
 
       const data = await response.json().catch(() => null);
@@ -82,7 +82,7 @@ export function RegisterForm() {
         if (Object.keys(fieldLevelErrors).length) {
           setFieldErrors(fieldLevelErrors);
         } else {
-          setFormError(extractErrorMessage(data, "No se pudo completar el registro."));
+          setFormError(extractErrorMessage(data, "Could not complete the sign-up."));
         }
         return;
       }
@@ -90,7 +90,7 @@ export function RegisterForm() {
       await login(formState.email, formState.password, "register");
       router.replace("/");
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "No se pudo conectar con la API.");
+      setFormError(error instanceof Error ? error.message : "Could not reach the API.");
     } finally {
       setIsSubmitting(false);
     }
@@ -100,8 +100,8 @@ export function RegisterForm() {
     <div className="auth-page">
       <section className="card auth-card auth-card-wide">
         <div className="eyebrow">TrackFlow Backoffice</div>
-        <h1 className="panel-title">Crear cuenta</h1>
-        <p className="section-caption">Registra tu acceso para operar incidencias y el directorio de proveedores.</p>
+        <h1 className="panel-title">Create account</h1>
+        <p className="section-caption">Sign up to work with incidents and the supplier directory.</p>
 
         <form className="auth-form auth-form-grid" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
@@ -117,7 +117,7 @@ export function RegisterForm() {
           </label>
 
           <label className="field-block">
-            <span>Nombre</span>
+            <span>Name</span>
             <input
               type="text"
               value={formState.name}
@@ -128,7 +128,7 @@ export function RegisterForm() {
           </label>
 
           <label className="field-block">
-            <span>Contrasena</span>
+            <span>Password</span>
             <input
               type="password"
               value={formState.password}
@@ -141,7 +141,7 @@ export function RegisterForm() {
           </label>
 
           <label className="field-block">
-            <span>Confirmar contrasena</span>
+            <span>Confirm password</span>
             <input
               type="password"
               value={formState.confirmPassword}
@@ -154,7 +154,7 @@ export function RegisterForm() {
           </label>
 
           <label className="field-block">
-            <span>Telefono</span>
+            <span>Phone</span>
             <input
               type="text"
               value={formState.phone}
@@ -165,7 +165,7 @@ export function RegisterForm() {
           </label>
 
           <label className="field-block">
-            <span>Direccion</span>
+            <span>Address</span>
             <input
               type="text"
               value={formState.address}
@@ -179,13 +179,13 @@ export function RegisterForm() {
 
           <div className="field-block-wide">
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Creando cuenta..." : "Crear cuenta"}
+              {isSubmitting ? "Creating account..." : "Create account"}
             </button>
           </div>
         </form>
 
         <p className="auth-links">
-          Ya tienes cuenta? <Link href="/login">Inicia sesion</Link>
+          Already have an account? <Link href="/login">Sign in</Link>
         </p>
       </section>
     </div>

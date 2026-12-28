@@ -8,33 +8,33 @@ import { useAuth } from "@/lib/auth-context";
 // Extend this list once the remaining 6 are defined in the real Hito 10 CONTEXT.
 const categoryOptions = ["lost_parcel", "carrier_issue", "inventory_discrepancy"] as const;
 const categoryLabels: Record<string, string> = {
-  lost_parcel: "Paquete perdido",
-  carrier_issue: "Incidencia de transportista",
-  inventory_discrepancy: "Discrepancia de inventario",
+  lost_parcel: "Lost parcel",
+  carrier_issue: "Carrier issue",
+  inventory_discrepancy: "Inventory discrepancy",
 };
 
 const originOptions = ["customer", "branch", "internal"] as const;
 const originLabels: Record<string, string> = {
-  customer: "Cliente",
-  branch: "Sede",
-  internal: "Interno",
+  customer: "Client",
+  branch: "Site",
+  internal: "Internal",
 };
 
 const branchOptions = ["la_warehouse", "la_office", "zaragoza_warehouse", "zaragoza_office", "central"] as const;
 const branchLabels: Record<string, string> = {
-  la_warehouse: "LA Almacen",
-  la_office: "LA Oficina",
-  zaragoza_warehouse: "Zaragoza Almacen",
-  zaragoza_office: "Zaragoza Oficina",
+  la_warehouse: "LA warehouse",
+  la_office: "LA office",
+  zaragoza_warehouse: "Zaragoza warehouse",
+  zaragoza_office: "Zaragoza office",
   central: "Central",
 };
 
 const statusOptions = ["open", "in_progress", "resolved", "discarded"] as const;
 const statusLabels: Record<string, string> = {
-  open: "Abierta",
-  in_progress: "En curso",
-  resolved: "Resuelta",
-  discarded: "Descartada",
+  open: "Open",
+  in_progress: "In progress",
+  resolved: "Resolved",
+  discarded: "Discarded",
 };
 
 const statusBadgeClass: Record<string, string> = {
@@ -95,7 +95,7 @@ function getGeneralErrorMessage(data: unknown, fallback: string): string {
   if (data && typeof data === "object") {
     const payload = data as ApiErrorPayload;
     if (payload.field) {
-      return "Revisa el campo senalado en el formulario.";
+      return "Check the highlighted field in the form.";
     }
     if (typeof payload.detail === "string") {
       return payload.detail;
@@ -132,7 +132,7 @@ async function requestIncidents(authFetch: AuthFetch, status: string, origin: st
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(getGeneralErrorMessage(data, "No se pudo cargar el listado de incidencias."));
+    throw new Error(getGeneralErrorMessage(data, "Could not load the incident list."));
   }
 
   return (data ?? []) as IncidentRecord[];
@@ -143,7 +143,7 @@ async function requestSummary(authFetch: AuthFetch) {
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(getGeneralErrorMessage(data, "No se pudieron cargar las metricas de incidencias."));
+    throw new Error(getGeneralErrorMessage(data, "Could not load the incident metrics."));
   }
 
   return data as IncidentSummary;
@@ -179,7 +179,7 @@ export function IncidentsManagementPanel() {
       setIncidents(nextIncidents);
     } catch (error) {
       setIncidents([]);
-      setListError(error instanceof Error ? error.message : "No se pudo conectar con la API de incidencias.");
+      setListError(error instanceof Error ? error.message : "Could not reach the incidents API.");
     } finally {
       setIsListLoading(false);
     }
@@ -194,7 +194,7 @@ export function IncidentsManagementPanel() {
       setSummary(nextSummary);
     } catch (error) {
       setSummary(null);
-      setSummaryError(error instanceof Error ? error.message : "No se pudo conectar con la API de incidencias.");
+      setSummaryError(error instanceof Error ? error.message : "Could not reach the incidents API.");
     } finally {
       setIsSummaryLoading(false);
     }
@@ -221,7 +221,7 @@ export function IncidentsManagementPanel() {
   const totalVisible = incidents.length;
 
   const dateTimeFormatter = useMemo(
-    () => new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" }),
+    () => new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }),
     []
   );
 
@@ -272,19 +272,19 @@ export function IncidentsManagementPanel() {
       if (!response.ok) {
         const field = data && typeof data === "object" ? (data as ApiErrorPayload).field : undefined;
         if (field) {
-          setFieldErrors({ [field]: getFieldErrorMessage(data, field) || "Valor no valido." });
+          setFieldErrors({ [field]: getFieldErrorMessage(data, field) || "Invalid value." });
         } else {
-          setSubmitError(getGeneralErrorMessage(data, "La API rechazo el registro de la incidencia."));
+          setSubmitError(getGeneralErrorMessage(data, "The API rejected the incident."));
         }
         return;
       }
 
       setFormState(initialFormState);
-      setSubmitSuccess("Incidencia registrada correctamente.");
+      setSubmitSuccess("Incident logged.");
       await refreshIncidents();
       await refreshSummary();
     } catch {
-      setSubmitError("No se pudo registrar la incidencia en la API.");
+      setSubmitError("Could not log the incident.");
     } finally {
       setIsSubmitting(false);
     }
@@ -306,7 +306,7 @@ export function IncidentsManagementPanel() {
 
       if (!response.ok) {
         setIncidents((current) => current.map((item) => (item.id === incident.id ? { ...item, status: previousStatus } : item)));
-        setListError(getGeneralErrorMessage(data, "No se pudo actualizar el estado de la incidencia."));
+        setListError(getGeneralErrorMessage(data, "Could not update the incident status."));
         return;
       }
 
@@ -315,7 +315,7 @@ export function IncidentsManagementPanel() {
       await refreshSummary();
     } catch {
       setIncidents((current) => current.map((item) => (item.id === incident.id ? { ...item, status: previousStatus } : item)));
-      setListError("No se pudo conectar con la API para actualizar el estado.");
+      setListError("Could not reach the API to update the status.");
     } finally {
       setUpdatingIds((current) => current.filter((id) => id !== incident.id));
     }
@@ -328,16 +328,16 @@ export function IncidentsManagementPanel() {
       <section className="card suppliers-toolbar-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Filtros operativos</h3>
-            <p className="section-caption">El listado se actualiza al cambiar estado, origen o sede.</p>
+            <h3 className="panel-title">Filters</h3>
+            <p className="section-caption">The list updates as you change status, source or site.</p>
           </div>
         </div>
 
         <div className="suppliers-filters-grid filters-grid-3">
           <label className="field-block">
-            <span>Estado</span>
+            <span>Status</span>
             <select value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)}>
-              <option value="">Todos</option>
+              <option value="">All</option>
               {statusOptions.map((status) => (
                 <option key={status} value={status}>{statusLabels[status]}</option>
               ))}
@@ -345,9 +345,9 @@ export function IncidentsManagementPanel() {
           </label>
 
           <label className="field-block">
-            <span>Origen</span>
+            <span>Source</span>
             <select value={selectedOrigin} onChange={(event) => setSelectedOrigin(event.target.value)}>
-              <option value="">Todos</option>
+              <option value="">All</option>
               {originOptions.map((origin) => (
                 <option key={origin} value={origin}>{originLabels[origin]}</option>
               ))}
@@ -355,9 +355,9 @@ export function IncidentsManagementPanel() {
           </label>
 
           <label className="field-block">
-            <span>Sede</span>
+            <span>Site</span>
             <select value={selectedBranch} onChange={(event) => setSelectedBranch(event.target.value)}>
-              <option value="">Todas</option>
+              <option value="">All</option>
               {branchOptions.map((branch) => (
                 <option key={branch} value={branch}>{branchLabels[branch]}</option>
               ))}
@@ -371,22 +371,22 @@ export function IncidentsManagementPanel() {
       <details className="card collapsible-card">
         <summary>
           <span className="collapsible-heading">
-            <span className="panel-title">Resumen de incidencias</span>
+            <span className="panel-title">Incident summary</span>
             {summaryRows ? (
               <span className="collapsible-headline">
-                <span className="status-badge status-badge-open">{countByStatus("open")} abiertas</span>
-                <span className="status-badge status-badge-in-progress">{countByStatus("in_progress")} en curso</span>
+                <span className="status-badge status-badge-open">{countByStatus("open")} open</span>
+                <span className="status-badge status-badge-in-progress">{countByStatus("in_progress")} in progress</span>
               </span>
             ) : null}
           </span>
         </summary>
 
-        {isSummaryLoading ? <p className="empty-state-inline">Cargando metricas...</p> : null}
+        {isSummaryLoading ? <p className="empty-state-inline">Loading metrics...</p> : null}
         {!isSummaryLoading && summaryError ? (
           <p className="feedback-error">
             {summaryError}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshSummary()}>
-              Reintentar
+              Retry
             </button>
           </p>
         ) : null}
@@ -394,7 +394,7 @@ export function IncidentsManagementPanel() {
         {!isSummaryLoading && summaryRows ? (
           <div className="suppliers-summary-strip summary-grid-4">
             <article className="supplier-stat-card">
-              <span>Por estado</span>
+              <span>By status</span>
               <div className="category-chip-list">
                 {summaryRows.status.map((row) => (
                   <span key={row.key} className="category-chip">{row.label}: {row.count}</span>
@@ -402,7 +402,7 @@ export function IncidentsManagementPanel() {
               </div>
             </article>
             <article className="supplier-stat-card">
-              <span>Por categoria</span>
+              <span>By category</span>
               <div className="category-chip-list">
                 {summaryRows.category.map((row) => (
                   <span key={row.key} className="category-chip">{row.label}: {row.count}</span>
@@ -410,7 +410,7 @@ export function IncidentsManagementPanel() {
               </div>
             </article>
             <article className="supplier-stat-card">
-              <span>Por origen</span>
+              <span>By source</span>
               <div className="category-chip-list">
                 {summaryRows.origin.map((row) => (
                   <span key={row.key} className="category-chip">{row.label}: {row.count}</span>
@@ -418,7 +418,7 @@ export function IncidentsManagementPanel() {
               </div>
             </article>
             <article className="supplier-stat-card">
-              <span>Por sede</span>
+              <span>By site</span>
               <div className="category-chip-list">
                 {summaryRows.branch.map((row) => (
                   <span key={row.key} className="category-chip">{row.label}: {row.count}</span>
@@ -432,17 +432,17 @@ export function IncidentsManagementPanel() {
       <section className="card suppliers-table-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Listado de incidencias</h3>
-            <p className="section-caption">Actualiza el estado directamente desde cada fila.</p>
+            <h3 className="panel-title">Incidents</h3>
+            <p className="section-caption">Update the status directly from each row.</p>
           </div>
-          <div className="summary-pill">{isListLoading ? "Cargando..." : `${totalVisible} incidencias`}</div>
+          <div className="summary-pill">{isListLoading ? "Loading..." : `${totalVisible} incidents`}</div>
         </div>
 
         {listError ? (
           <p className="feedback-error">
             {listError}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshIncidents()}>
-              Reintentar
+              Retry
             </button>
           </p>
         ) : null}
@@ -451,13 +451,13 @@ export function IncidentsManagementPanel() {
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Titulo</th>
-                <th>Categoria</th>
-                <th>Origen</th>
-                <th>Sede</th>
-                <th>Estado</th>
-                <th>Actualizada</th>
-                <th>Acciones</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Source</th>
+                <th>Site</th>
+                <th>Status</th>
+                <th>Updated</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -489,13 +489,13 @@ export function IncidentsManagementPanel() {
                             }
                           }}
                         >
-                          <option value="">Cambiar estado...</option>
+                          <option value="">Change status...</option>
                           {nextOptions.map((option) => (
                             <option key={option} value={option}>{statusLabels[option]}</option>
                           ))}
                         </select>
                       ) : (
-                        <span className="section-caption">Estado final</span>
+                        <span className="section-caption">Final status</span>
                       )}
                     </td>
                   </tr>
@@ -505,7 +505,7 @@ export function IncidentsManagementPanel() {
               {!isListLoading && !listError && !incidents.length ? (
                 <tr>
                   <td colSpan={7}>
-                    <div className="empty-state-inline">No hay incidencias para los filtros seleccionados.</div>
+                    <div className="empty-state-inline">No incidents match these filters.</div>
                   </td>
                 </tr>
               ) : null}
@@ -517,8 +517,8 @@ export function IncidentsManagementPanel() {
       <details className="card collapsible-card supplier-form-card">
         <summary>
           <span className="collapsible-heading">
-            <span className="panel-title">Registrar incidencia</span>
-            <span className="section-caption">Nueva incidencia de cliente, sede o interna</span>
+            <span className="panel-title">Log incident</span>
+            <span className="section-caption">New client, site or internal incident</span>
           </span>
         </summary>
 
@@ -527,7 +527,7 @@ export function IncidentsManagementPanel() {
 
         <form className="supplier-form-grid" onSubmit={(event) => void submitIncident(event)}>
           <label className="field-block field-block-wide">
-            <span>Titulo</span>
+            <span>Title</span>
             <input
               type="text"
               value={formState.title}
@@ -538,7 +538,7 @@ export function IncidentsManagementPanel() {
           </label>
 
           <label className="field-block field-block-wide">
-            <span>Descripcion</span>
+            <span>Description</span>
             <textarea
               rows={4}
               value={formState.description}
@@ -549,7 +549,7 @@ export function IncidentsManagementPanel() {
           </label>
 
           <label className="field-block">
-            <span>Categoria</span>
+            <span>Category</span>
             <select
               value={formState.category}
               onChange={(event) => setFormState((current) => ({ ...current, category: event.target.value }))}
@@ -562,7 +562,7 @@ export function IncidentsManagementPanel() {
           </label>
 
           <label className="field-block">
-            <span>Origen</span>
+            <span>Source</span>
             <select
               value={formState.origin}
               onChange={(event) => setFormState((current) => ({ ...current, origin: event.target.value as FormState["origin"] }))}
@@ -575,7 +575,7 @@ export function IncidentsManagementPanel() {
           </label>
 
           <label className={formState.origin === "branch" ? "field-block field-block-wide field-block-highlight" : "field-block field-block-wide"}>
-            <span>Sede {formState.origin === "branch" ? "(reportando desde una sede especifica)" : ""}</span>
+            <span>Site {formState.origin === "branch" ? "(reported from a specific site)" : ""}</span>
             <select
               value={formState.branch}
               onChange={(event) => setFormState((current) => ({ ...current, branch: event.target.value }))}
@@ -590,7 +590,7 @@ export function IncidentsManagementPanel() {
 
           <div className="supplier-form-actions field-block-wide">
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Registrando..." : "Registrar incidencia"}
+              {isSubmitting ? "Saving..." : "Log incident"}
             </button>
           </div>
         </form>

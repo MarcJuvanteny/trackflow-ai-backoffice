@@ -17,11 +17,11 @@ function getListErrorMessage(error: unknown): string {
     return error.message;
   }
 
-  return "No se pudo conectar con la API de inventario.";
+  return "Could not reach the inventory API.";
 }
 
 function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
 function getMovementBadgeClass(movementType: string): string {
@@ -31,7 +31,7 @@ function getMovementBadgeClass(movementType: string): string {
 }
 
 function getMovementLabel(movementType: string): string {
-  return movementType === "inbound" ? "Entrada" : "Salida";
+  return movementType === "inbound" ? "Inbound" : "Outbound";
 }
 
 // Con meses de historico hay miles de movimientos: se pintan por paginas.
@@ -83,26 +83,26 @@ export function InventoryOrdersHistoryPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Historial de ordenes</div>
-          <h2 className="panel-title">Registro de entradas y salidas</h2>
-          <p className="analysis-copy">Todas las entradas y salidas de stock, de la mas reciente a la mas antigua.</p>
+          <div className="eyebrow">Order history</div>
+          <h2 className="panel-title">Inbound and outbound log</h2>
+          <p className="analysis-copy">Every stock movement, newest first.</p>
         </div>
       </section>
 
       <section className="card suppliers-table-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Movimientos de inventario</h3>
-            <p className="section-caption">Producto, cantidad, tipo, fecha y operario.</p>
+            <h3 className="panel-title">Stock movements</h3>
+            <p className="section-caption">Product, quantity, type, date and operator.</p>
           </div>
-          <div className="summary-pill">{isLoading ? "Cargando..." : `${orders.length} ordenes`}</div>
+          <div className="summary-pill">{isLoading ? "Loading..." : `${orders.length} orders`}</div>
         </div>
 
         {listError ? (
           <p className="feedback-error">
             {listError}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshOrders()}>
-              Reintentar
+              Retry
             </button>
           </p>
         ) : null}
@@ -111,11 +111,11 @@ export function InventoryOrdersHistoryPanel() {
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Producto</th>
-                <th>Cantidad</th>
-                <th>Tipo</th>
-                <th>Fecha de creacion</th>
-                <th>Operario</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Type</th>
+                <th>Created</th>
+                <th>Operator</th>
               </tr>
             </thead>
             <tbody>
@@ -142,20 +142,20 @@ export function InventoryOrdersHistoryPanel() {
         {sortedOrders.length > visibleCount ? (
           <div className="analysis-actions">
             <span className="section-caption">
-              Mostrando {visibleCount.toLocaleString("es-ES")} de {sortedOrders.length.toLocaleString("es-ES")} movimientos
+              Showing {visibleCount.toLocaleString("en-US")} of {sortedOrders.length.toLocaleString("en-US")} movements
             </span>
             <button
               type="button"
               className="secondary-button compact-button"
               onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
             >
-              Mostrar {PAGE_SIZE} mas
+              Show {PAGE_SIZE} more
             </button>
           </div>
         ) : null}
 
         {!isLoading && !listError && orders.length === 0 ? (
-          <p className="empty-state-inline">No hay ordenes para mostrar.</p>
+          <p className="empty-state-inline">No orders to show.</p>
         ) : null}
       </section>
     </div>

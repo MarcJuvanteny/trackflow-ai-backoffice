@@ -87,7 +87,7 @@ async function createChatSession(token: string): Promise<string> {
     body: JSON.stringify({}),
   });
   if (response.status === 401) throw new Error("unauthorized");
-  if (!response.ok) throw new Error("No se pudo crear la sesión de chat.");
+  if (!response.ok) throw new Error("Could not start the chat session.");
   const session = (await response.json()) as { session_id: string };
   return session.session_id;
 }
@@ -211,7 +211,7 @@ export function useCxChat() {
           storeSessionId(null);
           sessionIdRef.current = null;
           setMessages([]);
-          setNotice("La conversación anterior ya no está disponible; se inició una nueva.");
+          setNotice("The previous conversation is no longer available. A new one was started.");
           void connect();
           return;
         }
