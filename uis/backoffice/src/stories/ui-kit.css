@@ -36,6 +36,15 @@
   display: block;
 }
 
+/* En la lamina, simbolo negro sobre blanco en vez del fondo gris de la app. */
+.kit-header h1 rect {
+  fill: #ffffff;
+}
+
+.kit-header h1 path {
+  fill: #000000;
+}
+
 .kit-header h1 b {
   font-weight: inherit;
   color: var(--brand-orange);
