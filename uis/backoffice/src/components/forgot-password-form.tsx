@@ -3,12 +3,15 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 
+import { AuthCardHeader } from "@/components/language-switch";
+import { useT } from "@/i18n/language";
 import { extractErrorMessage } from "@/lib/api-errors";
 import { API_BASE_URL } from "@/lib/auth";
 import { useApiSubmit } from "@/lib/use-api-submit";
 import { timedFetch } from "@/services/telemetry";
 
 export function ForgotPasswordForm() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { isSubmitting, errorMessage, setErrorMessage, submit } = useApiSubmit();
@@ -47,20 +50,20 @@ export function ForgotPasswordForm() {
   return (
     <div className="auth-page">
       <section className="card auth-card">
-        <div className="eyebrow">TrackFlow Backoffice</div>
-        <h1 className="panel-title">Recover password</h1>
+        <AuthCardHeader />
+        <h1 className="panel-title">{t("Recover password")}</h1>
         <p className="section-caption">
-          Enter your work email and we will send you a link to reset your password.
+          {t("Enter your work email and we will send you a link to reset your password.")}
         </p>
 
         {isSubmitted ? (
           <p className="feedback-success">
-            If that address is registered, you will receive a reset link shortly.
+            {t("If that address is registered, you will receive a reset link shortly.")}
           </p>
         ) : (
           <form className="auth-form" onSubmit={(event) => void onSubmit(event)}>
             <label className="field-block">
-              <span>Email</span>
+              <span>{t("Email")}</span>
               <input
                 type="email"
                 value={email}
@@ -70,16 +73,16 @@ export function ForgotPasswordForm() {
               />
             </label>
 
-            {errorMessage ? <p className="feedback-error">{errorMessage}</p> : null}
+            {errorMessage ? <p className="feedback-error">{t(errorMessage)}</p> : null}
 
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Sending..." : "Send link"}
+              {isSubmitting ? t("Sending...") : t("Send link")}
             </button>
           </form>
         )}
 
         <p className="auth-links">
-          <Link href="/login">Back to sign in</Link>
+          <Link href="/login">{t("Back to sign in")}</Link>
         </p>
       </section>
     </div>

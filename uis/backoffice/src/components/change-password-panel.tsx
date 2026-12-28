@@ -2,10 +2,12 @@
 
 import { FormEvent, useState } from "react";
 
+import { useT } from "@/i18n/language";
 import { extractErrorMessage } from "@/lib/api-errors";
 import { useAuth } from "@/lib/auth-context";
 
 export function ChangePasswordPanel() {
+  const t = useT();
   const { authFetch } = useAuth();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -55,17 +57,17 @@ export function ChangePasswordPanel() {
     <section className="card">
       <div className="section-header-row">
         <div>
-          <h3 className="panel-title">Change password</h3>
-          <p className="section-caption">Confirm your current password before setting a new one.</p>
+          <h3 className="panel-title">{t("Change password")}</h3>
+          <p className="section-caption">{t("Confirm your current password before setting a new one.")}</p>
         </div>
       </div>
 
-      {errorMessage ? <p className="feedback-error">{errorMessage}</p> : null}
-      {successMessage ? <p className="feedback-success">{successMessage}</p> : null}
+      {errorMessage ? <p className="feedback-error">{t(errorMessage)}</p> : null}
+      {successMessage ? <p className="feedback-success">{t(successMessage)}</p> : null}
 
       <form className="supplier-form-grid" onSubmit={(event) => void onSubmit(event)}>
         <label className="field-block">
-          <span>Current password</span>
+          <span>{t("Current password")}</span>
           <input
             type="password"
             value={currentPassword}
@@ -77,7 +79,7 @@ export function ChangePasswordPanel() {
         </label>
 
         <label className="field-block">
-          <span>New password</span>
+          <span>{t("New password")}</span>
           <input
             type="password"
             value={newPassword}
@@ -89,7 +91,7 @@ export function ChangePasswordPanel() {
         </label>
 
         <label className="field-block">
-          <span>Confirm new password</span>
+          <span>{t("Confirm new password")}</span>
           <input
             type="password"
             value={confirmPassword}
@@ -102,7 +104,7 @@ export function ChangePasswordPanel() {
 
         <div className="supplier-form-actions field-block-wide">
           <button type="submit" className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? "Updating..." : "Update password"}
+            {isSubmitting ? t("Updating...") : t("Update password")}
           </button>
         </div>
       </form>

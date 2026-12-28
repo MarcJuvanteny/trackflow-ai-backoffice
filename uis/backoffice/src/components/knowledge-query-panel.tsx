@@ -2,6 +2,7 @@
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 
+import { Translate, useT } from "@/i18n/language";
 import { ChatConnectionState, useCxChat } from "@/lib/use-cx-chat";
 
 const EXAMPLE_QUESTIONS = [
@@ -10,11 +11,14 @@ const EXAMPLE_QUESTIONS = [
   "Which carrier best covers rural Aragon?",
 ];
 
-function connectionLabel(state: ChatConnectionState) {
-  if (state.status === "open") return "Connected";
-  if (state.status === "connecting") return "Connecting...";
-  if (state.status === "unauthorized") return "Signed out. Please sign in again";
-  return `Reconnecting in ${Math.ceil(state.retryInMs / 1000)}s (attempt ${state.attempt})`;
+function connectionLabel(state: ChatConnectionState, t: Translate) {
+  if (state.status === "open") return t("Connected");
+  if (state.status === "connecting") return t("Connecting...");
+  if (state.status === "unauthorized") return t("Signed out. Please sign in again");
+  return t("Reconnecting in {seconds}s (attempt {attempt})", {
+    seconds: Math.ceil(state.retryInMs / 1000),
+    attempt: state.attempt,
+  });
 }
 
 // Hito 10 Parte 2 (CONTEXT10.md): chat con el First-line CX agent por
@@ -22,6 +26,7 @@ function connectionLabel(state: ChatConnectionState) {
 // (botón "Detener" o escribiendo un mensaje nuevo mientras responde) y la
 // conversación se restaura sola al reconectar.
 export function KnowledgeQueryPanel() {
+  const t = useT();
   const { messages, connection, isGenerating, notice, send, stop } = useCxChat();
   const [draft, setDraft] = useState("");
   const listEndRef = useRef<HTMLDivElement | null>(null);
@@ -53,15 +58,15 @@ export function KnowledgeQueryPanel() {
   return (
     <div className="card chat-panel">
       <div className="section-header-row">
-        <p className="panel-title">Customer service agent</p>
+        <p className="panel-title">{t("Customer service agent")}</p>
         <span className="chat-connection-pill" data-state={connection.status} role="status">
-          {connectionLabel(connection)}
+          {connectionLabel(connection, t)}
         </span>
       </div>
 
       <div className="chat-messages" aria-live="polite">
         {messages.length === 0 ? (
-          <p className="knowledge-status">Ask about order tracking, returns or common questions.</p>
+          <p className="knowledge-status">{t("Ask about order tracking, returns or common questions.")}</p>
         ) : (
           messages.map((message) => (
             <div
@@ -73,19 +78,19 @@ export function KnowledgeQueryPanel() {
                 {message.text}
                 {message.status === "streaming" ? <span className="chat-caret" aria-hidden="true" /> : null}
               </p>
-              {message.status === "interrupted" ? <span className="chat-message-tag">Interrupted</span> : null}
+              {message.status === "interrupted" ? <span className="chat-message-tag">{t("Interrupted")}</span> : null}
             </div>
           ))
         )}
         {awaitingAnswer && isOpen ? (
           <p className="chat-thinking" role="status">
-            The agent is looking for the answer…
+            {t("The agent is looking for the answer…")}
           </p>
         ) : null}
         <div ref={listEndRef} />
       </div>
 
-      {notice ? <p className="feedback-error">{notice}</p> : null}
+      {notice ? <p className="feedback-error">{t(notice)}</p> : null}
 
       <form onSubmit={submit} className="chat-composer">
         <textarea
@@ -94,8 +99,8 @@ export function KnowledgeQueryPanel() {
           onKeyDown={onKeyDown}
           placeholder={
             isGenerating
-              ? "Type to interrupt and redirect the answer..."
-              : "E.g. What is the standard return window?"
+              ? t("Type to interrupt and redirect the answer...")
+              : t("E.g. What is the standard return window?")
           }
           rows={2}
           disabled={!isOpen}
@@ -103,26 +108,26 @@ export function KnowledgeQueryPanel() {
         <div className="chat-composer-actions">
           {isGenerating ? (
             <button type="button" className="secondary-button" onClick={stop} disabled={!isOpen}>
-              Stop
+              {t("Stop")}
             </button>
           ) : null}
           <button type="submit" className="primary-button" disabled={!isOpen || !draft.trim()}>
-            {isGenerating ? "Interrupt and send" : "Send"}
+            {isGenerating ? t("Interrupt and send") : t("Send")}
           </button>
         </div>
       </form>
 
       <div className="knowledge-examples">
-        <span>Examples:</span>
+        <span>{t("Examples:")}</span>
         {EXAMPLE_QUESTIONS.map((example) => (
           <button
             key={example}
             type="button"
             className="knowledge-example-chip"
-            onClick={() => setDraft(example)}
+            onClick={() => setDraft(t(example))}
             disabled={!isOpen}
           >
-            {example}
+            {t(example)}
           </button>
         ))}
       </div>

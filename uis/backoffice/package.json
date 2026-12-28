@@ -13,7 +13,8 @@
     "build-storybook": "storybook build -o storybook-static",
     "build:kit": "node scripts/export-ui-kit.mjs",
     "build:portfolio": "npm run build-storybook && npm run build:demo && cp -r storybook-static out/storybook && cp ../../docs/ui-kit/trackflow-ui-kit.pdf out/",
-    "check:demo": "node scripts/check-demo.mjs"
+    "check:demo": "node scripts/check-demo.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

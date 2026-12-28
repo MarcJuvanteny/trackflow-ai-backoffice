@@ -2,6 +2,7 @@
 
 import { ChangeEvent, DragEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import { Translate, useLocale, useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 import { RfpStreamState, RfpTicketCreatedEvent, useRfpTicketStream } from "@/lib/use-rfp-ticket-stream";
 
@@ -114,11 +115,13 @@ const KEY_ASPECT_LABELS: Record<string, string> = {
   estimated_return_rate_pct: "Estimated return rate",
 };
 
-function formatKeyAspect(key: string, value: unknown): string {
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+function formatKeyAspect(key: string, value: unknown, t: Translate, locale: string): string {
+  if (typeof value === "boolean") return value ? t("Yes") : t("No");
   if (key === "estimated_return_rate_pct") return `${value}%`;
-  if (key === "monthly_volume" && typeof value === "number") return `${value.toLocaleString("en-US")} orders`;
-  return String(value);
+  if (key === "monthly_volume" && typeof value === "number") {
+    return t("{count} orders", { count: value.toLocaleString(locale) });
+  }
+  return typeof value === "string" ? t(value) : String(value);
 }
 
 function statusBadgeClass(status: TicketStatus) {
@@ -153,14 +156,19 @@ function ticketDetailFromEvent(event: RfpTicketCreatedEvent): TicketDetail {
   };
 }
 
-function liveStatusLabel(state: RfpStreamState) {
-  if (state.status === "open") return "Live";
-  if (state.status === "connecting") return "Connecting...";
-  if (state.status === "unauthorized") return "Signed out. Please sign in again";
-  return `Reconnecting in ${Math.ceil(state.retryInMs / 1000)}s (attempt ${state.attempt})`;
+function liveStatusLabel(state: RfpStreamState, t: Translate) {
+  if (state.status === "open") return t("Live");
+  if (state.status === "connecting") return t("Connecting...");
+  if (state.status === "unauthorized") return t("Signed out. Please sign in again");
+  return t("Reconnecting in {seconds}s (attempt {attempt})", {
+    seconds: Math.ceil(state.retryInMs / 1000),
+    attempt: state.attempt,
+  });
 }
 
 export function RfpIntakePanel() {
+  const t = useT();
+  const locale = useLocale();
   const { authFetch } = useAuth();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -372,10 +380,10 @@ export function RfpIntakePanel() {
   return (
     <div className="analysis-grid">
       <section className="card analysis-intro-card">
-        <div className="eyebrow">RFP intake</div>
-        <h2 className="panel-title">Upload an RFP and follow its ticket live</h2>
+        <div className="eyebrow">{t("RFP intake")}</div>
+        <h2 className="panel-title">{t("Upload an RFP and follow its ticket live")}</h2>
         <p className="analysis-copy">
-          Each PDF opens a ticket. It is converted, classified and routed to the right departments in the background, and this page updates by itself.
+          {t("Each PDF opens a ticket. It is converted, classified and routed to the right departments in the background, and this page updates by itself.")}
         </p>
 
         <label
@@ -388,32 +396,32 @@ export function RfpIntakePanel() {
           onDrop={onDrop}
         >
           <input type="file" accept=".pdf,application/pdf" onChange={onFileChange} className="sr-only" />
-          <span className="upload-kicker">PDF file</span>
-          <strong>{selectedFile ? selectedFile.name : "Drop your RFP here"}</strong>
+          <span className="upload-kicker">{t("PDF file")}</span>
+          <strong>{selectedFile ? selectedFile.name : t("Drop your RFP here")}</strong>
           <span>
             {selectedFile
-              ? `${Math.max(1, Math.round(selectedFile.size / 1024))} KB ready to upload`
-              : "or click to choose a file"}
+              ? t("{size} KB ready to upload", { size: Math.max(1, Math.round(selectedFile.size / 1024)) })
+              : t("or click to choose a file")}
           </span>
         </label>
 
         <div className="analysis-actions">
           <button type="button" className="primary-button" onClick={submitFile} disabled={isSubmitting}>
-            {isSubmitting ? "Uploading..." : "Upload RFP"}
+            {isSubmitting ? t("Uploading...") : t("Upload RFP")}
           </button>
         </div>
 
-        {errorMessage ? <p className="feedback-error">{errorMessage}</p> : null}
+        {errorMessage ? <p className="feedback-error">{t(errorMessage)}</p> : null}
       </section>
 
       <section className="card analysis-summary-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Tickets</h3>
-            <p className="section-caption">Newest first. New RFPs appear without reloading.</p>
+            <h3 className="panel-title">{t("Tickets")}</h3>
+            <p className="section-caption">{t("Newest first. New RFPs appear without reloading.")}</p>
           </div>
           <span className="rfp-live-pill" data-state={streamState.status} role="status">
-            {liveStatusLabel(streamState)}
+            {liveStatusLabel(streamState, t)}
           </span>
         </div>
 
@@ -421,23 +429,23 @@ export function RfpIntakePanel() {
           {lastArrival ? (
             <div className="rfp-arrival-banner">
               <span>
-                <strong>New RFP{newTicketIds.size > 1 ? ` (+${newTicketIds.size - 1} more)` : ""}:</strong>{" "}
+                <strong>{t("New RFP")}{newTicketIds.size > 1 ? ` ${t("(+{count} more)", { count: newTicketIds.size - 1 })}` : ""}:</strong>{" "}
                 Ticket #{lastArrival.ticket_id}
                 {lastArrival.client_name ? ` · ${lastArrival.client_name}` : ""}
-                {lastArrival.client_country ? ` (${lastArrival.client_country})` : ""}
+                {lastArrival.client_country ? ` (${t(lastArrival.client_country)})` : ""}
                 {lastArrival.services_requested.length > 0
-                  ? ` · ${lastArrival.services_requested.map((id) => SERVICE_LABELS[id] ?? id).join(", ")}`
+                  ? ` · ${lastArrival.services_requested.map((id) => t(SERVICE_LABELS[id] ?? id)).join(", ")}`
                   : ""}
               </span>
               <button type="button" className="secondary-button" onClick={dismissNewTickets}>
-                Mark as seen
+                {t("Mark as seen")}
               </button>
             </div>
           ) : null}
         </div>
 
         {tickets.length === 0 ? (
-          <p className="section-caption">No RFPs yet.</p>
+          <p className="section-caption">{t("No RFPs yet.")}</p>
         ) : (
           <ul className="summary-list">
             {tickets.map((detail) => (
@@ -448,31 +456,31 @@ export function RfpIntakePanel() {
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span>
-                    {newTicketIds.has(detail.ticket.id) ? <span className="rfp-new-badge">New</span> : null}
+                    {newTicketIds.has(detail.ticket.id) ? <span className="rfp-new-badge">{t("New")}</span> : null}
                     Ticket #{detail.ticket.id}
                     {detail.metadata?.client_name ? ` · ${detail.metadata.client_name}` : ""}
                   </span>
                   <span className={statusBadgeClass(detail.ticket.status)}>
-                    {STATUS_LABELS[detail.ticket.status] ?? detail.ticket.status}
+                    {t(STATUS_LABELS[detail.ticket.status] ?? detail.ticket.status)}
                   </span>
                 </div>
 
                 {detail.ticket.status === "descartado" && detail.ticket.discard_reason ? (
                   <p className="feedback-error" style={{ margin: 0 }}>
-                    {detail.ticket.discard_reason}
+                    {t(detail.ticket.discard_reason)}
                   </p>
                 ) : null}
 
                 {detail.metadata ? (
                   <div className="section-caption">
                     <div>
-                      Country: {detail.metadata.client_country ?? "N/D"} · Monthly volume:{" "}
-                      {detail.metadata.monthly_volume ?? "N/D"} · Services:{" "}
-                      {detail.metadata.services_requested.map((id) => SERVICE_LABELS[id] ?? id).join(", ") || "N/D"}
+                      {t("Country:")}{" "}{t(detail.metadata.client_country ?? "N/A")}{" "}{t("· Monthly volume:")}{" "}
+                      {detail.metadata.monthly_volume?.toLocaleString(locale) ?? t("N/A")}{" "}{t("· Services:")}{" "}
+                      {detail.metadata.services_requested.map((id) => t(SERVICE_LABELS[id] ?? id)).join(", ") || t("N/A")}
                     </div>
                     <div>
-                      Departments:{" "}
-                      {detail.metadata.departments_needed.map((id) => DEPARTMENT_LABELS[id] ?? id).join(", ") || "N/D"}
+                      {t("Departments:")}{" "}
+                      {detail.metadata.departments_needed.map((id) => t(DEPARTMENT_LABELS[id] ?? id)).join(", ") || t("N/A")}
                     </div>
                   </div>
                 ) : null}
@@ -486,11 +494,11 @@ export function RfpIntakePanel() {
                       return (
                         <li key={section.department_id} className={showAnalysis ? "rfp-section-detailed" : undefined}>
                           <div className="rfp-section-head">
-                            <span>{DEPARTMENT_LABELS[section.department_id] ?? section.department_id}</span>
+                            <span>{t(DEPARTMENT_LABELS[section.department_id] ?? section.department_id)}</span>
                             <strong>
                               {section.approval_status
-                                ? `${section.approval_status}${section.approver ? ` · ${section.approver}` : ""}`
-                                : `${aspects.length} key aspects`}
+                                ? `${t(section.approval_status)}${section.approver ? ` · ${section.approver}` : ""}`
+                                : t("{count} key aspects", { count: aspects.length })}
                             </strong>
                           </div>
                           {showAnalysis ? (
@@ -499,15 +507,15 @@ export function RfpIntakePanel() {
                                 <dl className="rfp-aspects">
                                   {aspects.map(([key, value]) => (
                                     <div key={key}>
-                                      <dt>{KEY_ASPECT_LABELS[key] ?? key}</dt>
-                                      <dd>{formatKeyAspect(key, value)}</dd>
+                                      <dt>{t(KEY_ASPECT_LABELS[key] ?? key)}</dt>
+                                      <dd>{formatKeyAspect(key, value, t, locale)}</dd>
                                     </div>
                                   ))}
                                 </dl>
                               ) : null}
                               {questions.length > 0 ? (
                                 <div className="rfp-open-questions">
-                                  <p>Open questions for the client</p>
+                                  <p>{t("Open questions for the client")}</p>
                                   <ul>
                                     {questions.map((question) => (
                                       <li key={question}>{question}</li>
@@ -531,7 +539,7 @@ export function RfpIntakePanel() {
                       onClick={() => triggerGeneration(detail.ticket.id)}
                       disabled={busyAction === `generate:${detail.ticket.id}`}
                     >
-                      {busyAction === `generate:${detail.ticket.id}` ? "Generating..." : "Generate proposal"}
+                      {busyAction === `generate:${detail.ticket.id}` ? t("Generating...") : t("Generate proposal")}
                     </button>
                   </div>
                 ) : null}
@@ -543,28 +551,28 @@ export function RfpIntakePanel() {
                       className="secondary-button"
                       onClick={() => loadApprovalRound(detail.ticket.id)}
                     >
-                      Start department approval
+                      {t("Start department approval")}
                     </button>
                   </div>
                 ) : null}
 
                 {detail.ticket.status === "esperando_aprobación" && approvalsByTicket[detail.ticket.id] ? (
                   <div className="section-caption" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                    <strong>Pending department approvals</strong>
+                    <strong>{t("Pending department approvals")}</strong>
                     {approvalsByTicket[detail.ticket.id].length === 0 ? (
-                      <span>No pending approvals. Updating...</span>
+                      <span>{t("No pending approvals. Updating...")}</span>
                     ) : (
                       approvalsByTicket[detail.ticket.id].map((approval) => {
                         const reasonKey = `${detail.ticket.id}:${approval.department_id}`;
                         return (
                           <div key={approval.department_id} className="approval-card">
                             <div style={{ display: "flex", justifyContent: "space-between" }}>
-                              <strong>{DEPARTMENT_LABELS[approval.department_id] ?? approval.department_id}</strong>
-                              <span>Owner: {approval.approver}</span>
+                              <strong>{t(DEPARTMENT_LABELS[approval.department_id] ?? approval.department_id)}</strong>
+                              <span>{t("Owner:")}{" "}{approval.approver}</span>
                             </div>
                             <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.85rem" }}>{approval.draft_content}</pre>
                             <textarea
-                              placeholder="Reason (required to reject or request changes)"
+                              placeholder={t("Reason (required to reject or request changes)")}
                               value={reasonDrafts[reasonKey] ?? ""}
                               onChange={(event) =>
                                 setReasonDrafts((prev) => ({ ...prev, [reasonKey]: event.target.value }))
@@ -578,7 +586,7 @@ export function RfpIntakePanel() {
                                 disabled={busyAction === `approve:${detail.ticket.id}:${approval.department_id}`}
                                 onClick={() => submitDecision(detail.ticket.id, approval.department_id, "approve")}
                               >
-                                Approve
+                                {t("Approve")}
                               </button>
                               <button
                                 type="button"
@@ -586,7 +594,7 @@ export function RfpIntakePanel() {
                                 disabled={busyAction === `request_changes:${detail.ticket.id}:${approval.department_id}`}
                                 onClick={() => submitDecision(detail.ticket.id, approval.department_id, "request_changes")}
                               >
-                                Request changes
+                                {t("Request changes")}
                               </button>
                               <button
                                 type="button"
@@ -594,7 +602,7 @@ export function RfpIntakePanel() {
                                 disabled={busyAction === `reject:${detail.ticket.id}:${approval.department_id}`}
                                 onClick={() => submitDecision(detail.ticket.id, approval.department_id, "reject")}
                               >
-                                Reject
+                                {t("Reject")}
                               </button>
                             </div>
                           </div>
@@ -606,10 +614,10 @@ export function RfpIntakePanel() {
 
                 {detail.ticket.status === "terminado" && detail.final_document ? (
                   <div className="section-caption">
-                    <strong>Final document ({detail.final_document.currency})</strong>
+                    <strong>{t("Final document ({currency})", { currency: detail.final_document.currency })}</strong>
                     {Object.entries(detail.final_document.sections).map(([departmentId, content]) => (
                       <details key={departmentId}>
-                        <summary>{DEPARTMENT_LABELS[departmentId] ?? departmentId}</summary>
+                        <summary>{t(DEPARTMENT_LABELS[departmentId] ?? departmentId)}</summary>
                         <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.85rem" }}>{content}</pre>
                       </details>
                     ))}
@@ -620,7 +628,7 @@ export function RfpIntakePanel() {
           </ul>
         )}
 
-        {actionError ? <p className="feedback-error">{actionError}</p> : null}
+        {actionError ? <p className="feedback-error">{t(actionError)}</p> : null}
       </section>
     </div>
   );

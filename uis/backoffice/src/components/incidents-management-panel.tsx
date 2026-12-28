@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
+import { useLocale, useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 
 // Only 3 of the 9 Hito 10 incident categories are confirmed (memory-bank/progress.md).
@@ -150,6 +151,8 @@ async function requestSummary(authFetch: AuthFetch) {
 }
 
 export function IncidentsManagementPanel() {
+  const t = useT();
+  const locale = useLocale();
   const { authFetch } = useAuth();
 
   const [formState, setFormState] = useState<FormState>(initialFormState);
@@ -221,8 +224,8 @@ export function IncidentsManagementPanel() {
   const totalVisible = incidents.length;
 
   const dateTimeFormatter = useMemo(
-    () => new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }),
-    []
+    () => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }),
+    [locale]
   );
 
   const summaryRows = useMemo(() => {
@@ -328,38 +331,38 @@ export function IncidentsManagementPanel() {
       <section className="card suppliers-toolbar-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Filters</h3>
-            <p className="section-caption">The list updates as you change status, source or site.</p>
+            <h3 className="panel-title">{t("Filters")}</h3>
+            <p className="section-caption">{t("The list updates as you change status, source or site.")}</p>
           </div>
         </div>
 
         <div className="suppliers-filters-grid filters-grid-3">
           <label className="field-block">
-            <span>Status</span>
+            <span>{t("Status")}</span>
             <select value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)}>
-              <option value="">All</option>
+              <option value="">{t("All")}</option>
               {statusOptions.map((status) => (
-                <option key={status} value={status}>{statusLabels[status]}</option>
+                <option key={status} value={status}>{t(statusLabels[status])}</option>
               ))}
             </select>
           </label>
 
           <label className="field-block">
-            <span>Source</span>
+            <span>{t("Source")}</span>
             <select value={selectedOrigin} onChange={(event) => setSelectedOrigin(event.target.value)}>
-              <option value="">All</option>
+              <option value="">{t("All")}</option>
               {originOptions.map((origin) => (
-                <option key={origin} value={origin}>{originLabels[origin]}</option>
+                <option key={origin} value={origin}>{t(originLabels[origin])}</option>
               ))}
             </select>
           </label>
 
           <label className="field-block">
-            <span>Site</span>
+            <span>{t("Site")}</span>
             <select value={selectedBranch} onChange={(event) => setSelectedBranch(event.target.value)}>
-              <option value="">All</option>
+              <option value="">{t("All")}</option>
               {branchOptions.map((branch) => (
-                <option key={branch} value={branch}>{branchLabels[branch]}</option>
+                <option key={branch} value={branch}>{t(branchLabels[branch])}</option>
               ))}
             </select>
           </label>
@@ -371,22 +374,22 @@ export function IncidentsManagementPanel() {
       <details className="card collapsible-card">
         <summary>
           <span className="collapsible-heading">
-            <span className="panel-title">Incident summary</span>
+            <span className="panel-title">{t("Incident summary")}</span>
             {summaryRows ? (
               <span className="collapsible-headline">
-                <span className="status-badge status-badge-open">{countByStatus("open")} open</span>
-                <span className="status-badge status-badge-in-progress">{countByStatus("in_progress")} in progress</span>
+                <span className="status-badge status-badge-open">{countByStatus("open")}{" "}{t("open")}</span>
+                <span className="status-badge status-badge-in-progress">{countByStatus("in_progress")}{" "}{t("in progress")}</span>
               </span>
             ) : null}
           </span>
         </summary>
 
-        {isSummaryLoading ? <p className="empty-state-inline">Loading metrics...</p> : null}
+        {isSummaryLoading ? <p className="empty-state-inline">{t("Loading metrics...")}</p> : null}
         {!isSummaryLoading && summaryError ? (
           <p className="feedback-error">
-            {summaryError}{" "}
+            {t(summaryError)}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshSummary()}>
-              Retry
+              {t("Retry")}
             </button>
           </p>
         ) : null}
@@ -394,34 +397,34 @@ export function IncidentsManagementPanel() {
         {!isSummaryLoading && summaryRows ? (
           <div className="suppliers-summary-strip summary-grid-4">
             <article className="supplier-stat-card">
-              <span>By status</span>
+              <span>{t("By status")}</span>
               <div className="category-chip-list">
                 {summaryRows.status.map((row) => (
-                  <span key={row.key} className="category-chip">{row.label}: {row.count}</span>
+                  <span key={row.key} className="category-chip">{t(row.label)}: {row.count}</span>
                 ))}
               </div>
             </article>
             <article className="supplier-stat-card">
-              <span>By category</span>
+              <span>{t("By category")}</span>
               <div className="category-chip-list">
                 {summaryRows.category.map((row) => (
-                  <span key={row.key} className="category-chip">{row.label}: {row.count}</span>
+                  <span key={row.key} className="category-chip">{t(row.label)}: {row.count}</span>
                 ))}
               </div>
             </article>
             <article className="supplier-stat-card">
-              <span>By source</span>
+              <span>{t("By source")}</span>
               <div className="category-chip-list">
                 {summaryRows.origin.map((row) => (
-                  <span key={row.key} className="category-chip">{row.label}: {row.count}</span>
+                  <span key={row.key} className="category-chip">{t(row.label)}: {row.count}</span>
                 ))}
               </div>
             </article>
             <article className="supplier-stat-card">
-              <span>By site</span>
+              <span>{t("By site")}</span>
               <div className="category-chip-list">
                 {summaryRows.branch.map((row) => (
-                  <span key={row.key} className="category-chip">{row.label}: {row.count}</span>
+                  <span key={row.key} className="category-chip">{t(row.label)}: {row.count}</span>
                 ))}
               </div>
             </article>
@@ -432,17 +435,17 @@ export function IncidentsManagementPanel() {
       <section className="card suppliers-table-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Incidents</h3>
-            <p className="section-caption">Update the status directly from each row.</p>
+            <h3 className="panel-title">{t("Incidents")}</h3>
+            <p className="section-caption">{t("Update the status directly from each row.")}</p>
           </div>
-          <div className="summary-pill">{isListLoading ? "Loading..." : `${totalVisible} incidents`}</div>
+          <div className="summary-pill">{isListLoading ? t("Loading...") : t("{count} incidents", { count: totalVisible })}</div>
         </div>
 
         {listError ? (
           <p className="feedback-error">
-            {listError}{" "}
+            {t(listError)}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshIncidents()}>
-              Retry
+              {t("Retry")}
             </button>
           </p>
         ) : null}
@@ -451,13 +454,13 @@ export function IncidentsManagementPanel() {
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Title</th>
-                <th>Category</th>
-                <th>Source</th>
-                <th>Site</th>
-                <th>Status</th>
-                <th>Updated</th>
-                <th>Actions</th>
+                <th>{t("Title")}</th>
+                <th>{t("Category")}</th>
+                <th>{t("Source")}</th>
+                <th>{t("Site")}</th>
+                <th>{t("Status")}</th>
+                <th>{t("Updated")}</th>
+                <th>{t("Actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -471,11 +474,11 @@ export function IncidentsManagementPanel() {
                         <span>{incident.description}</span>
                       </div>
                     </td>
-                    <td>{categoryLabels[incident.category] ?? incident.category}</td>
-                    <td>{originLabels[incident.origin] ?? incident.origin}</td>
-                    <td>{branchLabels[incident.branch] ?? incident.branch}</td>
+                    <td>{t(categoryLabels[incident.category] ?? incident.category)}</td>
+                    <td>{t(originLabels[incident.origin] ?? incident.origin)}</td>
+                    <td>{t(branchLabels[incident.branch] ?? incident.branch)}</td>
                     <td>
-                      <span className={statusBadgeClass[incident.status]}>{statusLabels[incident.status]}</span>
+                      <span className={statusBadgeClass[incident.status]}>{t(statusLabels[incident.status])}</span>
                     </td>
                     <td>{formattedUpdatedAt}</td>
                     <td>
@@ -489,13 +492,13 @@ export function IncidentsManagementPanel() {
                             }
                           }}
                         >
-                          <option value="">Change status...</option>
+                          <option value="">{t("Change status...")}</option>
                           {nextOptions.map((option) => (
-                            <option key={option} value={option}>{statusLabels[option]}</option>
+                            <option key={option} value={option}>{t(statusLabels[option])}</option>
                           ))}
                         </select>
                       ) : (
-                        <span className="section-caption">Final status</span>
+                        <span className="section-caption">{t("Final status")}</span>
                       )}
                     </td>
                   </tr>
@@ -505,7 +508,7 @@ export function IncidentsManagementPanel() {
               {!isListLoading && !listError && !incidents.length ? (
                 <tr>
                   <td colSpan={7}>
-                    <div className="empty-state-inline">No incidents match these filters.</div>
+                    <div className="empty-state-inline">{t("No incidents match these filters.")}</div>
                   </td>
                 </tr>
               ) : null}
@@ -517,80 +520,80 @@ export function IncidentsManagementPanel() {
       <details className="card collapsible-card supplier-form-card">
         <summary>
           <span className="collapsible-heading">
-            <span className="panel-title">Log incident</span>
-            <span className="section-caption">New client, site or internal incident</span>
+            <span className="panel-title">{t("Log incident")}</span>
+            <span className="section-caption">{t("New client, site or internal incident")}</span>
           </span>
         </summary>
 
-        {submitError ? <p className="feedback-error">{submitError}</p> : null}
-        {submitSuccess ? <p className="feedback-success">{submitSuccess}</p> : null}
+        {submitError ? <p className="feedback-error">{t(submitError)}</p> : null}
+        {submitSuccess ? <p className="feedback-success">{t(submitSuccess)}</p> : null}
 
         <form className="supplier-form-grid" onSubmit={(event) => void submitIncident(event)}>
           <label className="field-block field-block-wide">
-            <span>Title</span>
+            <span>{t("Title")}</span>
             <input
               type="text"
               value={formState.title}
               onChange={(event) => setFormState((current) => ({ ...current, title: event.target.value }))}
               required
             />
-            {fieldErrors.title ? <span className="feedback-error">{fieldErrors.title}</span> : null}
+            {fieldErrors.title ? <span className="feedback-error">{t(fieldErrors.title)}</span> : null}
           </label>
 
           <label className="field-block field-block-wide">
-            <span>Description</span>
+            <span>{t("Description")}</span>
             <textarea
               rows={4}
               value={formState.description}
               onChange={(event) => setFormState((current) => ({ ...current, description: event.target.value }))}
               required
             />
-            {fieldErrors.description ? <span className="feedback-error">{fieldErrors.description}</span> : null}
+            {fieldErrors.description ? <span className="feedback-error">{t(fieldErrors.description)}</span> : null}
           </label>
 
           <label className="field-block">
-            <span>Category</span>
+            <span>{t("Category")}</span>
             <select
               value={formState.category}
               onChange={(event) => setFormState((current) => ({ ...current, category: event.target.value }))}
             >
               {categoryOptions.map((category) => (
-                <option key={category} value={category}>{categoryLabels[category]}</option>
+                <option key={category} value={category}>{t(categoryLabels[category])}</option>
               ))}
             </select>
-            {fieldErrors.category ? <span className="feedback-error">{fieldErrors.category}</span> : null}
+            {fieldErrors.category ? <span className="feedback-error">{t(fieldErrors.category)}</span> : null}
           </label>
 
           <label className="field-block">
-            <span>Source</span>
+            <span>{t("Source")}</span>
             <select
               value={formState.origin}
               onChange={(event) => setFormState((current) => ({ ...current, origin: event.target.value as FormState["origin"] }))}
             >
               {originOptions.map((origin) => (
-                <option key={origin} value={origin}>{originLabels[origin]}</option>
+                <option key={origin} value={origin}>{t(originLabels[origin])}</option>
               ))}
             </select>
-            {fieldErrors.origin ? <span className="feedback-error">{fieldErrors.origin}</span> : null}
+            {fieldErrors.origin ? <span className="feedback-error">{t(fieldErrors.origin)}</span> : null}
           </label>
 
           <label className={formState.origin === "branch" ? "field-block field-block-wide field-block-highlight" : "field-block field-block-wide"}>
-            <span>Site {formState.origin === "branch" ? "(reported from a specific site)" : ""}</span>
+            <span>{t("Site")}{" "}{formState.origin === "branch" ? t("(reported from a specific site)") : ""}</span>
             <select
               value={formState.branch}
               onChange={(event) => setFormState((current) => ({ ...current, branch: event.target.value }))}
               required
             >
               {branchOptions.map((branch) => (
-                <option key={branch} value={branch}>{branchLabels[branch]}</option>
+                <option key={branch} value={branch}>{t(branchLabels[branch])}</option>
               ))}
             </select>
-            {fieldErrors.branch ? <span className="feedback-error">{fieldErrors.branch}</span> : null}
+            {fieldErrors.branch ? <span className="feedback-error">{t(fieldErrors.branch)}</span> : null}
           </label>
 
           <div className="supplier-form-actions field-block-wide">
             <button type="submit" className="primary-button" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Log incident"}
+              {isSubmitting ? t("Saving...") : t("Log incident")}
             </button>
           </div>
         </form>

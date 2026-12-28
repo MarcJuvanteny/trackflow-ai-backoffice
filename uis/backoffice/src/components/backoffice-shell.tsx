@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { LanguageSwitch } from "@/components/language-switch";
+import { DEMO_MODE } from "@/demo/demo-mode";
+import { useLanguage, useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 
 const navItems = [
@@ -24,6 +27,8 @@ type BackofficeShellProps = {
 };
 
 export function BackofficeShell({ activeKey, title, subtitle, children }: BackofficeShellProps) {
+  const t = useT();
+  const language = useLanguage();
   const { user, logout } = useAuth();
   const router = useRouter();
 
@@ -34,7 +39,7 @@ export function BackofficeShell({ activeKey, title, subtitle, children }: Backof
 
   return (
     <div className="backoffice-shell">
-      <aside className="sidebar" aria-label="Backoffice navigation">
+      <aside className="sidebar" aria-label={t("Backoffice navigation")}>
         <div className="brand">
           {/* Mismo isotipo que el logo de uis/website. */}
           <span className="brand-mark" aria-hidden="true">
@@ -56,7 +61,7 @@ export function BackofficeShell({ activeKey, title, subtitle, children }: Backof
 
             return (
               <Link key={item.key} href={item.href} className={className} aria-current={isActive ? "page" : undefined}>
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
@@ -67,20 +72,22 @@ export function BackofficeShell({ activeKey, title, subtitle, children }: Backof
         <header className="topbar">
           <div className="topbar-row">
             <div>
-              <h1>{title}</h1>
-              <p>{subtitle}</p>
+              <h1>{t(title)}</h1>
+              <p>{t(subtitle)}</p>
             </div>
 
             <div className="topbar-session">
+              <LanguageSwitch />
               {user ? <span className="topbar-email">{user.email}</span> : null}
               <button type="button" className="secondary-button compact-button" onClick={onLogout}>
-                Sign out
+                {t("Sign out")}
               </button>
             </div>
           </div>
         </header>
 
-        <main className="dashboard">{children}</main>
+        {/* En la demo, cambiar de idioma vuelve a pedir los datos ya traducidos. */}
+        <main key={DEMO_MODE ? language : undefined} className="dashboard">{children}</main>
       </section>
     </div>
   );

@@ -88,6 +88,34 @@ await step("recargar una ruta interna", async () => {
   await page.getByRole("button", { name: "Log outbound order" }).waitFor();
 });
 
+await step("cambiar a espanol y volver a ingles", async () => {
+  await page.getByRole("button", { name: "ES · Español" }).click();
+  await page.getByRole("button", { name: "Registrar salida" }).waitFor();
+  if ((await page.locator("html").getAttribute("lang")) !== "es") throw new Error("html lang no es es");
+  // Se recuerda al recargar, y ninguna pantalla deja texto en ingles.
+  const english = /\b(the|and|with|from|your|by|of|is|are|loading|status|filters|all|open|new|order|orders|suppliers?|warehouse|week|updated)\b/i;
+  const routes = ["", "inventory/products", "inventory/orders", "inventory/orders/inbound", "inventory/orders/outbound", "incidents", "incidents-analysis", "suppliers", "knowledge", "rfp", "account/profile", "account/change-password"];
+  const leftovers = [];
+  for (const route of routes) {
+    await page.goto(`${base}/${route}${route ? "/" : ""}`);
+    await page.getByRole("button", { name: "Cerrar sesión" }).waitFor();
+    await page.waitForTimeout(500);
+    const text = await page.evaluate(() =>
+      [document.body.innerText, ...[...document.querySelectorAll("[placeholder]")].map((field) => field.placeholder)].join("\n")
+    );
+    leftovers.push(...text.split("\n").filter((line) => english.test(line)).map((line) => `/${route}: ${line}`));
+  }
+  if (leftovers.length) throw new Error(`texto en ingles: ${[...new Set(leftovers)].join(" | ")}`);
+});
+await step("chat en espanol", async () => {
+  await menu("Base de conocimiento");
+  await page.locator(".chat-composer textarea:enabled").fill("¿Cuál es el plazo de devolución estándar?");
+  await page.getByRole("button", { name: "Enviar", exact: true }).click();
+  await page.locator('.chat-message-assistant[data-status="complete"]', { hasText: "30 días naturales" }).last().waitFor();
+  await page.getByRole("button", { name: "EN · English" }).click();
+  await page.getByRole("heading", { name: "Knowledge base" }).waitFor();
+});
+
 await browser.close();
 if (problems.length) {
   console.error(problems.join("\n"));

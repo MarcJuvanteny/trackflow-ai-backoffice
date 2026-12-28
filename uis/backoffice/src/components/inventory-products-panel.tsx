@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 import { createInventoryApi, InventoryApiError, InventoryProduct, LOW_STOCK_THRESHOLD } from "@/lib/inventory";
 
@@ -30,6 +31,7 @@ function getListErrorMessage(error: unknown): string {
 }
 
 export function InventoryProductsPanel() {
+  const t = useT();
   const { authFetch } = useAuth();
   const inventoryApi = useMemo(() => createInventoryApi(authFetch), [authFetch]);
 
@@ -75,24 +77,24 @@ export function InventoryProductsPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Unified inventory</div>
-          <h2 className="panel-title">Products and stock by warehouse</h2>
+          <div className="eyebrow">{t("Unified inventory")}</div>
+          <h2 className="panel-title">{t("Products and stock by warehouse")}</h2>
           <p className="analysis-copy">
-            Create an inbound or outbound order from any row.
+            {t("Create an inbound or outbound order from any row.")}
           </p>
         </div>
 
         <div className="suppliers-summary-strip">
           <article className="supplier-stat-card">
-            <span>Products</span>
+            <span>{t("Products")}</span>
             <strong>{products.length}</strong>
           </article>
           <article className="supplier-stat-card supplier-stat-card-suspended">
-            <span>Low stock</span>
+            <span>{t("Low stock")}</span>
             <strong>{lowStockCount}</strong>
           </article>
           <article className="supplier-stat-card supplier-stat-card-active">
-            <span>Total units</span>
+            <span>{t("Total units")}</span>
             <strong>{totalUnits}</strong>
           </article>
         </div>
@@ -101,22 +103,22 @@ export function InventoryProductsPanel() {
       <section className="card suppliers-table-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Products</h3>
-            <p className="section-caption">Stock is calculated from logged movements.</p>
+            <h3 className="panel-title">{t("Products")}</h3>
+            <p className="section-caption">{t("Stock is calculated from logged movements.")}</p>
           </div>
           <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
             <Link href="/inventory/orders" className="secondary-button compact-button">
-              View order history
+              {t("View order history")}
             </Link>
-            <div className="summary-pill">{isLoading ? "Loading..." : `${products.length} products`}</div>
+            <div className="summary-pill">{isLoading ? t("Loading...") : t("{count} products", { count: products.length })}</div>
           </div>
         </div>
 
         {listError ? (
           <p className="feedback-error">
-            {listError}{" "}
+            {t(listError)}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void refreshProducts()}>
-              Retry
+              {t("Retry")}
             </button>
           </p>
         ) : null}
@@ -125,14 +127,14 @@ export function InventoryProductsPanel() {
           <table className="suppliers-table">
             <thead>
               <tr>
-                <th>Product</th>
-                <th>SKU</th>
-                <th>Client</th>
-                <th>Category</th>
-                <th>Warehouse</th>
-                <th>Stock</th>
-                <th>Level</th>
-                <th>Actions</th>
+                <th>{t("Product")}</th>
+                <th>{t("SKU")}</th>
+                <th>{t("Client")}</th>
+                <th>{t("Category")}</th>
+                <th>{t("Warehouse")}</th>
+                <th>{t("Stock")}</th>
+                <th>{t("Level")}</th>
+                <th>{t("Actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -145,11 +147,11 @@ export function InventoryProductsPanel() {
                   </td>
                   <td>{product.sku}</td>
                   <td>{product.client_name}</td>
-                  <td style={{ textTransform: "capitalize" }}>{product.category}</td>
+                  <td style={{ textTransform: "capitalize" }}>{t(product.category)}</td>
                   <td>{product.warehouse}</td>
                   <td>{product.current_stock}</td>
                   <td>
-                    <span className={getStockBadgeClass(product.current_stock)}>{getStockLabel(product.current_stock)}</span>
+                    <span className={getStockBadgeClass(product.current_stock)}>{t(getStockLabel(product.current_stock))}</span>
                   </td>
                   <td>
                     <div className="row-actions row-actions-inline">
@@ -157,13 +159,13 @@ export function InventoryProductsPanel() {
                         href={`/inventory/orders/inbound?productId=${product.id}`}
                         className="secondary-button compact-button"
                       >
-                        Inbound
+                        {t("Inbound")}
                       </Link>
                       <Link
                         href={`/inventory/orders/outbound?productId=${product.id}`}
                         className="primary-button compact-button"
                       >
-                        Outbound
+                        {t("Outbound")}
                       </Link>
                     </div>
                   </td>
@@ -174,7 +176,7 @@ export function InventoryProductsPanel() {
         </div>
 
         {!isLoading && !listError && products.length === 0 ? (
-          <p className="empty-state-inline">No products to show.</p>
+          <p className="empty-state-inline">{t("No products to show.")}</p>
         ) : null}
       </section>
     </div>

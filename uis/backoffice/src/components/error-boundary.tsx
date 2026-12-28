@@ -2,10 +2,16 @@
 
 import { Component, ReactNode } from "react";
 
+import { useT } from "@/i18n/language";
 import { hashStack, parseBrowserInfo, track, truncateSafe } from "@/services/telemetry";
 
 type ErrorBoundaryProps = { children: ReactNode };
 type ErrorBoundaryState = { hasError: boolean };
+
+function ErrorMessage() {
+  const t = useT();
+  return <p>{t("An unexpected error occurred. Reload the page to continue.")}</p>;
+}
 
 /** Wraps the app tree in the root layout; catches render errors React would otherwise crash on. */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -35,7 +41,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       return (
         <div className="auth-guard-loading">
-          <p>An unexpected error occurred. Reload the page to continue.</p>
+          <ErrorMessage />
         </div>
       );
     }

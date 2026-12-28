@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+import { useT } from "@/i18n/language";
 import { useAuth } from "@/lib/auth-context";
 import { createInventoryApi, InventoryApiError, InventoryProduct, LOW_STOCK_THRESHOLD } from "@/lib/inventory";
 import { track } from "@/services/telemetry";
@@ -35,6 +36,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 export function InventoryInboundOrderPanel() {
+  const t = useT();
   const { authFetch } = useAuth();
   const searchParams = useSearchParams();
   const inventoryApi = useMemo(() => createInventoryApi(authFetch), [authFetch]);
@@ -118,7 +120,7 @@ export function InventoryInboundOrderPanel() {
       });
 
       setFormState((current) => ({ ...current, quantity: "", reference: "" }));
-      setSubmitSuccess(`Inbound order logged for ${selectedProduct.name}.`);
+      setSubmitSuccess(t("Inbound order logged for {name}.", { name: selectedProduct.name }));
 
       try {
         const refreshedProduct = await inventoryApi.getProduct(selectedProduct.id);
@@ -149,43 +151,43 @@ export function InventoryInboundOrderPanel() {
     <div className="suppliers-layout">
       <section className="card suppliers-hero-card">
         <div>
-          <div className="eyebrow">Inbound order</div>
-          <h2 className="panel-title">Log received stock</h2>
-          <p className="analysis-copy">Select the product and log the stock received.</p>
+          <div className="eyebrow">{t("Inbound order")}</div>
+          <h2 className="panel-title">{t("Log received stock")}</h2>
+          <p className="analysis-copy">{t("Select the product and log the stock received.")}</p>
         </div>
       </section>
 
       <section className="card supplier-form-card">
         <div className="section-header-row">
           <div>
-            <h3 className="panel-title">Order details</h3>
-            <p className="section-caption">Quantity and reference are cleared after each submission.</p>
+            <h3 className="panel-title">{t("Order details")}</h3>
+            <p className="section-caption">{t("Quantity and reference are cleared after each submission.")}</p>
           </div>
         </div>
 
-        {isLoadingProducts ? <p className="empty-state-inline">Loading products...</p> : null}
+        {isLoadingProducts ? <p className="empty-state-inline">{t("Loading products...")}</p> : null}
         {loadError ? (
           <p className="feedback-error">
-            {loadError}{" "}
+            {t(loadError)}{" "}
             <button type="button" className="secondary-button compact-button" onClick={() => void loadProducts()}>
-              Retry
+              {t("Retry")}
             </button>
           </p>
         ) : null}
 
-        {submitError ? <p className="feedback-error">{submitError}</p> : null}
-        {submitSuccess ? <p className="feedback-success">{submitSuccess}</p> : null}
+        {submitError ? <p className="feedback-error">{t(submitError)}</p> : null}
+        {submitSuccess ? <p className="feedback-success">{t(submitSuccess)}</p> : null}
 
         <form className="supplier-form-grid" onSubmit={(event) => void onSubmit(event)}>
           <label className="field-block">
-            <span>Product</span>
+            <span>{t("Product")}</span>
             <select
               value={formState.sku_id}
               onChange={(event) => setFormState((current) => ({ ...current, sku_id: event.target.value }))}
               required
               disabled={isLoadingProducts || !products.length}
             >
-              {!products.length ? <option value="">No products available</option> : null}
+              {!products.length ? <option value="">{t("No products available")}</option> : null}
               {products.map((product) => (
                 <option key={product.id} value={product.id}>
                   {product.name} ({product.sku})
@@ -195,12 +197,12 @@ export function InventoryInboundOrderPanel() {
           </label>
 
           <label className="field-block">
-            <span>Warehouse</span>
+            <span>{t("Warehouse")}</span>
             <input type="text" value={selectedProduct?.warehouse || "-"} readOnly />
           </label>
 
           <label className="field-block">
-            <span>Quantity</span>
+            <span>{t("Quantity")}</span>
             <input
               type="number"
               min="1"
@@ -212,7 +214,7 @@ export function InventoryInboundOrderPanel() {
           </label>
 
           <label className="field-block">
-            <span>Reference</span>
+            <span>{t("Reference")}</span>
             <input
               type="text"
               value={formState.reference}
@@ -223,7 +225,7 @@ export function InventoryInboundOrderPanel() {
 
           <div className="field-block-wide supplier-form-actions">
             <button type="submit" className="primary-button" disabled={isSubmitting || isLoadingProducts || !products.length}>
-              {isSubmitting ? "Sending..." : "Log inbound order"}
+              {isSubmitting ? t("Sending...") : t("Log inbound order")}
             </button>
           </div>
         </form>
